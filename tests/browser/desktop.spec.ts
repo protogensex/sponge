@@ -1,0 +1,49 @@
+import { expect, test } from '@playwright/test'
+
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+declare const window: Any
+
+/** The other half of the program (desktop/src/folders.rs), over a disk that is only a map. */
+const program = (): void => {
+  const text = (s: string): Uint8Array => new TextEncoder().encode(s), disk = new Map<string, { bytes: Uint8Array; modified: number }>()
+  const put = (path: string, bytes: Uint8Array): number => (disk.set(path, { bytes: bytes.slice(), modified: (window.clock = (window.clock ?? 1000) + 1) }), window.clock)
+  put('/home/me/My pack/manifest.json', text(JSON.stringify({ format_version: 2, header: { name: 'From the disk', description: '', uuid: 'a5a8a1f2-9c37-4b0c-8a4e-0b5f1f0a7d11', version: [1, 0, 0], min_engine_version: [1, 21, 0] }, modules: [{ type: 'resources', uuid: 'b5a8a1f2-9c37-4b0c-8a4e-0b5f1f0a7d12', version: [1, 0, 0] }] })))
+  put('/home/me/My pack/texts/en_US.lang', text('a=One\n'))
+  Object.assign(window, { disk, saved: [], put: (p: string, s: string) => put(p, text(s)), at: (p: string) => { const f = disk.get(p); return f ? new TextDecoder().decode(f.bytes) : null } })
+  window.__TAURI_INTERNALS__ = {
+    invoke: async (command: string, args: Any, more: Any) => {
+      const head = (n: string): string => decodeURIComponent(more.headers[n])
+      if (command === 'pick') return '/home/me/My pack'
+      if (command === 'allowed') return args.path === '/home/me/My pack'
+      if (command === 'read') return disk.get(args.path)!.bytes.slice().buffer
+      if (command === 'write') return put(head('path'), args)
+      if (command === 'remove') return void disk.delete(args.path)
+      if (command === 'save') return window.saved.push([head('name'), args.length]), true
+      if (command !== 'list') throw new Error(command)
+      const inside = [...disk].filter(([p]) => p.startsWith(`${args.path}/`)).map(([p, f]) => [p.slice(args.path.length + 1), f] as const)
+      return [...new Map(inside.map(([p, f]) => [p.split('/')[0], { name: p.split('/')[0], dir: p.includes('/'), modified: f.modified }])).values()]
+    },
+  }
+}
+
+test('as a program, Sponge works in a folder of the disk, finds it again, and asks where an export goes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('sponge:general', localStorage.getItem('sponge:general') ?? JSON.stringify({ welcome: false, lang: 'en' })))
+  await page.addInitScript(program)
+  await page.goto('/app/')
+  await page.getByRole('button', { name: 'Open pack folder' }).click()
+  await expect.poll(() => page.evaluate(() => window.ws.pack?.text('texts/en_US.lang'))).toBe('a=One\n')
+  // a change goes back into its file, and a new file makes its folders
+  await page.evaluate(async () => { const { ws } = window; ws.pack.editText('texts/en_US.lang', 'x', 'a=Two\n'); ws.pack.editText('ui/new/a.json', 'x', '{}'); await ws.save() })
+  expect(await page.evaluate(() => [window.at('/home/me/My pack/texts/en_US.lang'), window.at('/home/me/My pack/ui/new/a.json')])).toEqual(['a=Two\n', '{}'])
+  // what another program changes comes in when the window is looked at again
+  await page.evaluate(() => { window.put('/home/me/My pack/texts/en_US.lang', 'a=Three\n'); window.dispatchEvent(new Event('focus')) })
+  await expect.poll(() => page.evaluate(() => window.ws.pack.text('texts/en_US.lang'))).toBe('a=Three\n')
+  await page.evaluate(() => window.ws.close())
+  await page.getByRole('button', { name: /From the disk|My pack/ }).first().click()
+  await expect.poll(() => page.evaluate(() => window.ws.pack?.text('texts/en_US.lang'))).toBeTruthy()
+  await page.keyboard.press('Escape')
+  await page.locator('[data-tour=menu]').click()
+  await page.getByRole('menuitem', { name: 'Export .mcpack' }).first().click()
+  await expect.poll(() => page.evaluate(() => window.saved.length)).toBe(1)
+  expect(await page.evaluate(() => [/\.mcpack$/.test(window.saved[0][0]), window.saved[0][1] > 200])).toEqual([true, true])
+})

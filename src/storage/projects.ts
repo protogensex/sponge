@@ -2,6 +2,7 @@ import { tr } from '../core/i18n.ts'
 import type { Files, Pack } from '../core/pack/pack.ts'
 import { openBridge } from './bridge.ts'
 import { db } from './db.ts'
+import { fromKept, toKeep } from './desktop.ts'
 import { folderStore } from './folder.ts'
 import type { Change, Store } from './store.ts'
 
@@ -29,10 +30,10 @@ export function browserStore(id: string, name: string): Store {
 export const practiceStore = (name: string): Store => ({ kind: 'practice', name, load: async () => new Map(), save: async () => {} })
 
 export async function listProjects(): Promise<Project[]> {
-  return (await db.all<Project>('projects')).sort((a, b) => b.opened - a.opened)
+  return (await db.all<Project>('projects')).map((p) => (p.folder ? { ...p, folder: fromKept(p.folder) } : p)).sort((a, b) => b.opened - a.opened)
 }
 
-export const rememberProject = (p: Project): Promise<unknown> => db.put('projects', p.id, p)
+export const rememberProject = (p: Project): Promise<unknown> => db.put('projects', p.id, p.folder ? { ...p, folder: toKeep(p.folder) } : p)
 
 /** Where somebody was in a pack. */
 export const placeOf = (id: string): string => `sponge:place:${id}`

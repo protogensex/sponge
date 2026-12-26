@@ -14,6 +14,7 @@ import { learnItems } from './wiki/learn.ts'
 import { general, viewing } from './prefs.ts'
 import { Search } from './files/Search.tsx'
 import { SITE } from './site.ts'
+import { onDesktop, saveOnDesktop } from '../storage/desktop.ts'
 import { SoundFile } from './files/Sounds.tsx'
 import { UiEditor } from './ui/UiEditor.tsx'
 import { Wiki } from './wiki/Wiki.tsx'
@@ -23,6 +24,7 @@ import { TagMaker } from './pixel/TagMaker.tsx'
 const Assistant = lazy(() => import('./assistant/Assistant.tsx')), ThemeDialog = lazy(async () => ({ default: (await import('./ui/ThemeDialog.tsx')).ThemeDialog })), Code = lazy(() => import('./files/Code.tsx')), PixelEditor = lazy(() => import('./pixel/PixelEditor.tsx')), FormEditor = lazy(() => import('./forms/FormEditor.tsx'))
 
 export function download(name: string, bytes: Uint8Array<ArrayBuffer> | Blob): void {
+  if (onDesktop) return void Promise.resolve(bytes instanceof Blob ? bytes.arrayBuffer() : bytes).then((b) => saveOnDesktop(name, new Uint8Array(b))).catch((e: unknown) => alert(tr('Not saved: {0}', String(e))))
   const a = document.createElement('a')
   a.href = URL.createObjectURL(bytes instanceof Blob ? bytes : new Blob([bytes]))
   a.download = name

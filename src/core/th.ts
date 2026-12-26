@@ -2189,4 +2189,5 @@ export const TH: Record<string, string> = {
   'Same width': 'กว้างเท่ากัน',
   'Same height': 'สูงเท่ากัน',
   'Same size': 'ขนาดเท่ากัน',
+  'Not saved: {0}': 'บันทึกไม่ได้: {0}',
 }

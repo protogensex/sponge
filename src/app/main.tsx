@@ -10,6 +10,7 @@ import { SITE } from './site.ts'
 import { Start } from './start/Start.tsx'
 import { Tour, Welcome } from './start/Welcome.tsx'
 import { KITS } from './start/kits.ts'
+import { onDesktop } from '../storage/desktop.ts'
 import { listProjects, type Project } from '../storage/projects.ts'
 import { language } from '../core/i18n.ts'
 import { keyOf } from '../core/keys.ts'
@@ -35,7 +36,7 @@ sessionStorage.removeItem('sponge:back')
 // a tab can be closed at any time, and phones do it without asking
 addEventListener('pagehide', ws.settle)
 document.addEventListener('visibilitychange', () => document.hidden && ws.settle())
-if (import.meta.env.PROD && !address) void navigator.serviceWorker?.register(`${SITE}sw.js`).catch(() => {})
+if (import.meta.env.PROD && !address && !onDesktop) void navigator.serviceWorker?.register(`${SITE}sw.js`).catch(() => {})
 
 // lets tests look inside
 if (import.meta.env.DEV) Object.assign(window, { ws })

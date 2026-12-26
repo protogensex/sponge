@@ -1,10 +1,12 @@
 import type { Files } from '../core/pack/pack.ts'
+import { onDesktop, pickDesktopFolder } from './desktop.ts'
 import { isHidden, type Change, type Store } from './store.ts'
 
 /** Chrome and Edge have this. Brave has it behind a flag, Firefox and Safari do not. */
-export const canOpenFolders = (): boolean => 'showDirectoryPicker' in window
+export const canOpenFolders = (): boolean => onDesktop || 'showDirectoryPicker' in window
 
 export async function pickFolder(): Promise<FileSystemDirectoryHandle | null> {
+  if (onDesktop) return pickDesktopFolder()
   try {
     return await window.showDirectoryPicker({ id: 'pack', mode: 'readwrite' })
   } catch (e) {
