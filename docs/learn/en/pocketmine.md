@@ -54,6 +54,10 @@ PocketMine has no calls for the scoreboard and the boss bar, so this code sends 
 
 {{code screen php}}
 
+## Real numbers, shops and more
+
+[Your own values](#real-values) puts coins, names and lists into your menus. [Examples for your server](#server-examples) has a shop, settings that stay and a travel menu. Both have the code for this server.
+
 ## Good to know
 
 - Write texts with `\n` or `§` in double quotes. In them, `\$` stands for a dollar sign.

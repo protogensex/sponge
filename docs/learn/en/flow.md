@@ -18,7 +18,7 @@ Press **Flow** above the preview. Every menu lies on the table as a picture, wit
 
 Write a name in braces into any text: `{votes} players voted this`. In the panel on the right you give it an example, such as 12, and the preview shows `12 players voted this`. **Placeholder** writes one for you.
 
-In the code it is a variable at the top of the menu. There your server puts in the real number.
+In the code it is a variable at the top of the menu. There your server puts in the real number: [Your own values](#real-values) shows how, for every server.
 
 A menu that is open does not change by itself. The server sends it again when the numbers should be new. Pieces on the screen while playing change with each new title.
 

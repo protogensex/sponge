@@ -82,4 +82,42 @@ export const WALKS: Partial<Record<Sample, Why[]>> = {
     why(/setCancelled|readonly/, 'This keeps the items in the chest. Without it, players can take them.', 'บรรทัดนี้ทำให้ไอเทมอยู่ในหีบ ถ้าไม่มี ผู้เล่นหยิบออกได้'),
     why(/"Place "/, 'A click on an item arrives here, with the number of its place.', 'การคลิกไอเทมมาถึงตรงนี้ พร้อมหมายเลขช่อง'),
   ],
+  value: [
+    why(/ui:list:Hello/, 'The mark `ui:list:` chooses the design. What follows is another title for every player: Hello Alex, Hello Sam.', 'เครื่องหมาย `ui:list:` เลือกดีไซน์ ส่วนที่ตามมาเป็นชื่อที่ต่างกันของผู้เล่นแต่ละคน: Hello Alex, Hello Sam'),
+    why(/coins_?[oO]f\(|coins\.Of\(/, 'The numbers are asked for now, and for this player. They are put between the words like any other text.', 'ตัวเลขถูกถามตอนนี้ และเป็นของผู้เล่นคนนี้ แล้วใส่ไว้ระหว่างคำเหมือนข้อความทั่วไป'),
+    why(/[oO]pen_?[sS]hop\(/, 'Both buttons call the same function and hand it another shop.', 'ปุ่มทั้งสองเรียกฟังก์ชันเดียวกัน แต่ส่งร้านคนละร้านไป'),
+  ],
+  save: [
+    why(/(const|int|function|def) coins_?[oO]f|\) Of\(/, 'Reads the number of this player. Who never had one begins with 0.', 'อ่านตัวเลขของผู้เล่นคนนี้ คนที่ยังไม่เคยมีเริ่มที่ 0'),
+    why(/(const|void|function) setCoins|def set\(|\) Set\(/, 'Writes it. From now on every menu shows the new number.', 'เขียนค่า ตั้งแต่นี้ทุกเมนูแสดงตัวเลขใหม่'),
+  ],
+  shops: [
+    why(/White wool/, 'What a shop sells is a table. One more thing to sell is one more line, and the pack stays as it is.', 'สินค้าในร้านคือตาราง เพิ่มสินค้าหนึ่งอย่างก็เพิ่มหนึ่งบรรทัด โดยไม่ต้องแก้แพ็ก'),
+    why(/(function|void|def|func) [oO]pen_?[sS]hop/, 'One function for all shops. It is told which one to show.', 'ฟังก์ชันเดียวสำหรับทุกร้าน บอกมันว่าจะให้แสดงร้านไหน'),
+    why(/for \(|foreach|for ware in|for _, ware/, 'One button for every line of the table, so the menu has as many as there are.', 'หนึ่งปุ่มต่อหนึ่งบรรทัดในตาราง เมนูจึงมีปุ่มเท่าที่มีสินค้า'),
+  ],
+  buy: [
+    why(/ui:confirm:/, 'The question is another design of the pack, with its own mark.', 'คำถามใช้ดีไซน์อีกแบบของแพ็ก มีเครื่องหมายของตัวเอง'),
+    why(/coins_?[oO]f\(\$?\w+\) < |coins\.Of\(p\) < /, 'Enough coins? This is asked after the press, because the number in the menu may be old by then.', 'เหรียญพอไหม ถามหลังกดปุ่ม เพราะตัวเลขในเมนูอาจเก่าไปแล้ว'),
+    why(/hasRoomFor|canAddItem|emptySlotsCount|first_?[eE]mpty|AddItem\(/, 'Is there room? Otherwise the player pays and gets nothing.', 'มีที่ว่างไหม ไม่อย่างนั้นผู้เล่นจะจ่ายแต่ไม่ได้ของ'),
+    why(/set_?[cC]oins\(|coins\.[sS]et\(/, 'The coins go and the item comes in the same moment.', 'หักเหรียญและให้ของในจังหวะเดียวกัน'),
+  ],
+  players: [
+    why(/getOnlinePlayers|getAllPlayers|online_players|\.Players\(\)/, 'Everybody who is online, without the player who asks.', 'ทุกคนที่ออนไลน์ ยกเว้นคนที่เปิดเมนู'),
+    why(/button\(/, 'One button for each of them, with the name on it.', 'หนึ่งปุ่มต่อหนึ่งคน มีชื่อบนปุ่ม'),
+    why(/isOnline|isValid|isConnected|if other:|if \(other\)|player\.Do\(/, 'Until the press, the other player may have left.', 'กว่าจะกดปุ่ม อีกคนอาจออกไปแล้ว'),
+  ],
+  warps: [
+    why(/Arena/, 'Every place is a line with its name, its picture and where it is.', 'ทุกสถานที่คือหนึ่งบรรทัด มีชื่อ รูป และพิกัด'),
+    why(/[tT]eleport/, 'Every button has its own place.', 'แต่ละปุ่มมีสถานที่ของตัวเอง'),
+  ],
+  settings: [
+    why(/ui:input:/, 'A form with fields, drawn by the pack because of its mark.', 'ฟอร์มกรอกข้อมูล แพ็กวาดให้เพราะเครื่องหมายนี้'),
+    why(/getDynamicProperty\(|getOrDefault\(|get(Boolean|Int)\(|settings\.(get|Of)\(|saved\("settings"\)->get/, 'What the player chose the last time stands in the form again.', 'สิ่งที่ผู้เล่นเลือกครั้งก่อนอยู่ในฟอร์มอีกครั้ง'),
+    why(/setDynamicProperty\(|(settings|saved)\.[sS]et\(|saved\("settings"\)->set/, 'The answer is kept, and the rest of your code can ask for it.', 'เก็บคำตอบไว้ โค้ดส่วนอื่นถามค่านี้ได้'),
+  ],
+  hud: [
+    why(/runInterval|setInterval|scheduleRepeatingTask|runTaskTimer|run_task|time\.Tick/, 'Again and again, once every second. The line goes away by itself after two.', 'ทำซ้ำทุกหนึ่งวินาที เพราะบรรทัดนี้หายไปเองหลังสองวินาที'),
+    why(/ctionBar|setTitle|send_tip|SendTip/, 'Each player gets the own number.', 'ผู้เล่นแต่ละคนได้ตัวเลขของตัวเอง'),
+  ],
 }

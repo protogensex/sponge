@@ -62,7 +62,7 @@ Dragging only repeats what changed. Measured on a laptop with the game's files l
 
 `src/learn/topics.ts` is the list of pages. Each has a text in `docs/learn/en` and `docs/learn/th`, and a test compares both: headings, tables, links. `{{properties}}` and other names in double braces become tables from the data that the editor itself uses, so they cannot differ. `{{support title boss}}` becomes the table of servers, from `src/learn/support.ts`; `{{support pack}}` says that every server will do.
 
-More of these: `{{code menu}}` is an example for all servers behind tabs, `{{code menu js}}` for one. `{{file bds/manifest.json}}` shows a file of `docs/learn/code`. `{{shot flow}}` and `{{clip connect}}` are made by `tools/learn-media.ts`, the icons by `tools/learn-icons.ts`. `{{live menu}}` is a part of `live.ts`. A code block with the language `tree` becomes folders and files, a quote becomes a note, and `:geyser:` the logo of a server.
+More of these: `{{code menu}}` is an example for all servers behind tabs, `{{code menu js}}` for one. `{{file bds/manifest.json}}` shows a file of `docs/learn/code`. The examples with real values, such as `{{code buy}}`, are parts of the files in `docs/learn/code/examples`, one file for each server, and `src/learn/explain.ts` has the steps below them. `{{shot flow}}` and `{{clip connect}}` are made by `tools/learn-media.ts`, the icons by `tools/learn-icons.ts`. `{{live menu}}` is a part of `live.ts`. A code block with the language `tree` becomes folders and files, a quote becomes a note, and `:geyser:` the logo of a server.
 
 ## Checks
 

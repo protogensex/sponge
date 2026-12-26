@@ -49,6 +49,10 @@ Save the code from Sponge as `menu.py` beside `__init__.py`:
 
 {{code screen python}}
 
+## Real numbers, shops and more
+
+[Your own values](#real-values) puts coins, names and lists into your menus. [Examples for your server](#server-examples) has a shop, settings that stay and a travel menu. Both have the code for this server.
+
 ## Good to know
 
 - `api_version` has to fit your Endstone: `0.11` for 0.11.18.

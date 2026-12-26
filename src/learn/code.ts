@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { createHighlighter } from 'shiki'
 import { chestCode } from '../core/templates/chests.ts'
 import { flowCode, type FlowMenu } from '../core/templates/flow.ts'
@@ -28,9 +29,28 @@ const WRITE = {
   cards: (e) => flowCode([STORE], STORE, e),
   forms: (e) => dataFormCode(Object.entries(SAMPLES).filter(([name]) => name === 'settings').map(([name, form]) => ({ name, form: { ...form, rows: form.rows.filter((r) => r.kind !== 'button') } })), { name: 'settings', form: { ...SAMPLES.settings!, rows: SAMPLES.settings!.rows.filter((r) => r.kind !== 'button') } }, e, '00000000-0000-0000-0000-000000000000'),
 } satisfies Record<string, (e: Engine) => string>
-export type Sample = keyof typeof WRITE
-export const SAMPLE_NAMES = Object.keys(WRITE) as Sample[]
-export const sampleCode = (what: Sample, engine: Engine): string => WRITE[what](engine).trimEnd()
+/** Written by hand, one file for each server in docs/learn/code/examples. A line such as "// #buy" begins each part. They use the class Menu from the code that Sponge writes. */
+export const EXAMPLES = ['value', 'save', 'shops', 'buy', 'players', 'warps', 'settings', 'hud'] as const
+const FILE_OF: Record<Engine, string> = { geyser: 'geyser.java', java: 'java.java', nukkit: 'nukkit.java', js: 'js.js', lse: 'lse.js', php: 'php.php', python: 'python.py', go: 'go.go' }
+/** What stands above the first part, without the imports that {@link body} does not need. */
+function head(text: string, body: string): string {
+  const uses = (name: string): boolean => new RegExp(`\\b${name}\\b`).test(body)
+  const lines = text.split('\n').flatMap((line) => {
+    const [, from, names, rest = ''] = /^(import \{ |from \S+ import )(.*?)( \} from .*)?$/.exec(line) ?? []
+    if (names) { const left = names.split(', ').filter(uses); return left.length ? [`${from}${left.join(', ')}${rest}`] : [] }
+    const last = /([\w-]+)["';]*$/.exec(line)?.[1] ?? ''
+    // Go names the package with every call
+    return line.startsWith('\t"') ? (uses(`${last}\\.\\w`) || body.includes(`${last}.`) ? [line] : []) : /^(import|use) /.test(line) && line !== 'import (' && !uses(last) ? [] : [line]
+  })
+  return lines.join('\n').replace(/import \(\n+\)\n?/, '').replace(/\n{3,}/g, '\n\n').replace('import (\n\n', 'import (\n').trim()
+}
+function example(what: string, engine: Engine): string {
+  const all = readFileSync(`docs/learn/code/examples/${FILE_OF[engine]}`, 'utf8').split(/^(?:\/\/|#) #(\w+)\n/m), body = all[all.indexOf(what) + 1]!.trimEnd().replace(/^\n+/, ''), above = head(all[0]!, body)
+  return above ? `${above}\n\n${body}` : body
+}
+export type Sample = keyof typeof WRITE | (typeof EXAMPLES)[number]
+export const SAMPLE_NAMES = [...Object.keys(WRITE), ...EXAMPLES] as Sample[]
+export const sampleCode = (what: Sample, engine: Engine): string => (what in WRITE ? WRITE[what as keyof typeof WRITE](engine).trimEnd() : example(what, engine))
 export const LANGUAGE_OF: Record<Engine, string> = { geyser: 'java', java: 'java', nukkit: 'java', js: 'js', lse: 'js', php: 'php', python: 'python', go: 'go' }
 
 const LANGUAGES = ['javascript', 'java', 'php', 'python', 'go', 'json', 'yaml', 'ini', 'bash'] as const, NAMED: Record<string, (typeof LANGUAGES)[number]> = { js: 'javascript', java: 'java', php: 'php', python: 'python', go: 'go', json: 'json', yaml: 'yaml', properties: 'ini', sh: 'bash' }

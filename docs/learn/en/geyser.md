@@ -49,6 +49,10 @@ A chest that a plugin opens stays a chest for Bedrock players. Give it a title t
 
 Players of Java Edition would see the mark in the title, so use it only for Bedrock players: ask `isFloodgatePlayer`.
 
+## Real numbers, shops and more
+
+[Your own values](#real-values) puts coins, names and lists into your menus. [Examples for your server](#server-examples) has a shop, settings that stay and a travel menu. Both have the code for this server.
+
 ## Good to know
 
 - Bedrock players cannot click on words in the chat. Send them a form instead.

@@ -51,6 +51,10 @@ When buttons lead to other menus in the [flow](#flow), the code has a function f
 
 {{code chest java}}
 
+## Real numbers, shops and more
+
+[Your own values](#real-values) puts coins, names and lists into your menus. [Examples for your server](#server-examples) has a shop, settings that stay and a travel menu. Both have the code for this server.
+
 ## Good to know
 
 - `form.onClose(player -> …)` runs when the player closes a form.

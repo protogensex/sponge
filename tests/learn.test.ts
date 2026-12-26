@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { markOf, PLACES, type LayoutId } from '../src/core/templates/menus.ts'
 import { ENGINES } from '../src/core/templates/servers.ts'
 import { PROPERTIES } from '../src/core/ui/data/schema.ts'
+import { EXAMPLES, sampleCode } from '../src/learn/code.ts'
+import { WALKS } from '../src/learn/explain.ts'
 import { learnPage } from '../src/learn/render.ts'
 import { SUPPORT } from '../src/learn/support.ts'
 import { LESSONS } from '../src/learn/lessons.ts'
@@ -46,6 +48,11 @@ describe('the wiki', () => {
       const { articles } = learnPage(l, read), says = (slug: string): boolean => articles.slice(articles.indexOf(`<article id="${slug}"`)).split('</article>')[0]!.includes('class="outside')
       expect(TOPICS.flatMap((g) => g.topics.map((t) => [t.slug, says(t.slug)])).filter(([, out]) => out).map(([slug]) => slug)).toEqual(TOPICS.filter((g) => g.part === 2).flatMap((g) => g.topics.map((t) => t.slug)).filter((slug) => slug !== 'tools'))
     }
+  })
+  it.each(EXAMPLES)('explains every step of the example "%s" in every language', (name) => {
+    // a step that points at no line would light up nothing
+    const text = (line: string): boolean => !/^\s*(import|use|from|\/\/ (?!Round)|#)/.test(line)
+    for (const [e] of ENGINES) for (const s of WALKS[name]!) expect(sampleCode(name, e).split('\n').some((l) => text(l) && s.find.test(l)), `${name} ${e} ${s.find}`).toBe(true)
   })
   it('has a page for every lesson', () => {
     for (const l of LESSONS.flatMap((g) => g.lessons)) expect(slugs, l.slug).toContain(l.page)

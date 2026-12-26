@@ -37,6 +37,10 @@ Call `menus.Register()` in `main.go` before `srv.Listen()`.
 
 {{code screen go}}
 
+## Real numbers, shops and more
+
+[Your own values](#real-values) puts coins, names and lists into your menus. [Examples for your server](#server-examples) has a shop, settings that stay and a travel menu. Both have the code for this server.
+
 ## Good to know
 
 - Dragonfly tells you the button and not its number. Give every button another text, or you cannot tell them apart. A color code at the end is enough: `Play§a` and `Play§b` look the same.

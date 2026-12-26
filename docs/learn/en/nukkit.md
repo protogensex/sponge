@@ -47,6 +47,10 @@ Older plugins listen to `PlayerFormRespondedEvent` instead of using `addHandler`
 
 The scoreboard is the one thing that differs: Nukkit-MOT has the classes of PowerNukkitX for it, in `cn.nukkit.scoreboard`.
 
+## Real numbers, shops and more
+
+[Your own values](#real-values) puts coins, names and lists into your menus. [Examples for your server](#server-examples) has a shop, settings that stay and a travel menu. Both have the code for this server.
+
 ## Good to know
 
 - `form.wasClosed()` tells whether the player closed the form without a choice.

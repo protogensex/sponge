@@ -55,6 +55,10 @@ This is what **Code for the server** writes. Save it as `scripts/menu.js`:
 
 {{code screen js}}
 
+## Real numbers, shops and more
+
+[Your own values](#real-values) puts coins, names and lists into your menus. [Examples for your server](#server-examples) has a shop, settings that stay and a travel menu. Both have the code for this server.
+
 ## Good to know
 
 - After a change in a script, type `/reload`. Changes in a manifest need a restart.

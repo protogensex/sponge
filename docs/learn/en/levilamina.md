@@ -31,6 +31,10 @@ Start the server again. The console says which plugins it has loaded.
 
 {{code screen lse}}
 
+## Real numbers, shops and more
+
+[Your own values](#real-values) puts coins, names and lists into your menus. [Examples for your server](#server-examples) has a shop, settings that stay and a travel menu. Both have the code for this server.
+
 ## Good to know
 
 - `button` is `null` if the player closed the form, so ask for that first.

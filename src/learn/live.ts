@@ -89,6 +89,24 @@ const KINDS: Record<string, (host: HTMLElement) => void | Promise<void>> = {
     host.append(heard)
     again()
   },
+  /** The words come from the server, the look from the pack. */
+  async values(host) {
+    const { paint } = await kit(), name = input('text', 'Alex', { spellcheck: false, maxLength: '20' as never }), coins = input('range', '340', { min: '0', max: '2000', step: '10' } as never), friends = input('range', '3', { min: '0', max: '5' } as never), look = document.createElement('select'), sent = document.createElement('p'), online = ['Sam', 'Robin', 'Kim', 'Mika', 'Noa']
+    look.className = 'field'
+    look.append(...(['list', 'profile', 'wide'] as const).map((l) => new Option(markOf(l), l)))
+    sent.className = 'heard'
+    sent.role = 'status'
+    const board = new Board(box(host, 'board'), 304, 216, (pen) => {
+      const id = look.value as LayoutId, buttons = online.slice(0, Number(friends.value)).map((text) => ({ text, picture: '' })), title = `${markOf(id)}Hello ${name.value}`, text = `Coins: §e${coins.value}`
+      sent.textContent = say(`The server sends: ${title} / ${text} / ${buttons.length} buttons`, `เซิร์ฟเวอร์ส่ง: ${title} / ${text} / ${buttons.length} ปุ่ม`)
+      while (buttons.length < PLACES[id]) buttons.push({ text: '', picture: '' })
+      return paint(pen, { ...sceneFor(id), title, text, buttons }, 304, 216, {})
+    })
+    for (const i of [name, coins, friends, look]) i.oninput = () => board.draw()
+    box(host, 'controls').append(field(say('Player', 'ผู้เล่น'), name), field(say('Coins', 'เหรียญ'), coins), field(say('Friends online', 'เพื่อนที่ออนไลน์'), friends), field(say('Design', 'ดีไซน์'), look))
+    host.append(sent)
+    board.draw()
+  },
   /** All menus as they look. */
   async gallery(host) {
     const { paint } = await kit()
