@@ -44,7 +44,7 @@ export const TH: Record<string, string> = {
   'Your packs': 'แพ็กของคุณ',
   'Remove {0}': 'เอา {0} ออก',
   'Remove {0}?': 'เอา {0} ออกไหม',
-  'It exists only in this browser. Export it first to keep it.': 'แพ็กนี้มีแค่ในเบราว์เซอร์นี้ ส่งออกก่อนถ้าอยากเก็บไว้',
+  'It exists only here. Export it first to keep it.': 'แพ็กนี้มีอยู่แค่ที่นี่ ส่งออกก่อนถ้าอยากเก็บไว้',
   'The files in the folder stay.': 'ไฟล์ในโฟลเดอร์ยังอยู่',
   'Delete pack': 'ลบแพ็ก',
   'Remove from list': 'เอาออกจากรายการ',
@@ -66,7 +66,7 @@ export const TH: Record<string, string> = {
   'Saved': 'บันทึกแล้ว',
   '{0} is in your downloads': '{0} อยู่ในโฟลเดอร์ดาวน์โหลดแล้ว',
   'Go back to all packs?': 'กลับไปหน้าแพ็กทั้งหมดไหม',
-  'Unsaved changes stay in this browser for next time.': 'สิ่งที่ยังไม่บันทึกจะอยู่ในเบราว์เซอร์นี้ไว้ทำต่อ',
+  'Unsaved changes stay here for next time.': 'สิ่งที่ยังไม่บันทึกจะอยู่ที่นี่ไว้ทำต่อ',
   'Go back': 'กลับ',
   'All packs': 'แพ็กทั้งหมด',
   'Export .mcpack': 'ส่งออก .mcpack',
@@ -2190,4 +2190,5 @@ export const TH: Record<string, string> = {
   'Same height': 'สูงเท่ากัน',
   'Same size': 'ขนาดเท่ากัน',
   'Not saved: {0}': 'บันทึกไม่ได้: {0}',
+  'in Sponge': 'ใน Sponge',
 }

@@ -19,14 +19,20 @@ const POLICY = [
   "form-action 'none'",
 ].join('; ')
 
+/** The program for computers (desktop/) talks to its other half through this address. */
+const DESKTOP = ' ipc: http://ipc.localhost'
+
 /** Adds the policy and a service worker that knows every file of the build, so that the editor opens without a network. */
 function finish(): Plugin {
-  let out = ''
+  let out = '', policy = POLICY
   return {
     name: 'sponge-finish',
     apply: 'build',
-    configResolved: (c) => void (out = join(c.root, c.build.outDir)),
-    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: POLICY }, injectTo: 'head-prepend' }],
+    configResolved(c) {
+      out = join(c.root, c.build.outDir)
+      if (c.mode === 'desktop') policy = POLICY.replace(/connect-src [^;]*/, `$&${DESKTOP}`)
+    },
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' }],
     closeBundle() {
       for (const f of ['LICENSE', 'NOTICE.md']) copyFileSync(f, join(out, f))
       // Vite lists the libraries, fonts are missing there
@@ -86,17 +92,19 @@ function folders(): Plugin {
   return { name: 'sponge-folders', configureServer: slash, configurePreviewServer: slash }
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // the one place for the number is package.json
   define: { 'import.meta.env.SPONGE_VERSION': JSON.stringify(JSON.parse(readFileSync('package.json', 'utf8')).version) },
   plugins: [react(), folders(), learn(), preview(), finish()],
   appType: 'mpa',
   base: './',
   build: {
-    rolldownOptions: { input: ['index.html', 'th/index.html', 'app/index.html', 'learn/index.html', 'th/learn/index.html'] },
+    // the program has the editor and the wiki. Its landing page is the one on the web
+    rolldownOptions: { input: [...(mode === 'desktop' ? [] : ['index.html', 'th/index.html']), 'app/index.html', 'learn/index.html', 'th/learn/index.html'] },
+    ...(mode === 'desktop' ? { outDir: 'desktop/web' } : {}),
     target: 'es2024',
     license: { fileName: 'licenses.md' },
     chunkSizeWarningLimit: 700,
   },
   test: { include: ['tests/**/*.test.ts'] },
-})
+}))

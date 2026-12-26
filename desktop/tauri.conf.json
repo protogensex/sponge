@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Sponge",
+  "version": "../package.json",
+  "identifier": "dev.qwrts.sponge",
+  "build": {
+    "frontendDist": "web",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run desktop:web",
+    "beforeDevCommand": "npm run dev"
+  },
+  "app": { "windows": [], "security": { "csp": null } },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "DeveloperTool",
+    "homepage": "https://spge.qwrts.dev",
+    "license": "AGPL-3.0-only",
+    "licenseFile": "../LICENSE",
+    "shortDescription": "Editor for Minecraft Bedrock resource packs",
+    "longDescription": "Edit menus, textures, icons and glyphs of Minecraft Bedrock resource packs. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": { "minimumSystemVersion": "13.0", "signingIdentity": "-" },
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  }
+}

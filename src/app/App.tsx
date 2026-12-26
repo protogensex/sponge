@@ -48,7 +48,7 @@ export function App({ settings }: { settings: () => void }) {
     tell(tr('{0} is in your downloads', e.name))
   })
   const leave = async () => {
-    if (unsaved && ws.kept && (await ask({ title: tr('Go back to all packs?'), text: tr('Unsaved changes stay in this browser for next time.'), yes: tr('Go back') })) === null) return
+    if (unsaved && ws.kept && (await ask({ title: tr('Go back to all packs?'), text: tr('Unsaved changes stay here for next time.'), yes: tr('Go back') })) === null) return
     ws.close()
   }
   // on a small screen the list lies over the menu, so it is only there when it is asked for. An iPad gets there by being turned
@@ -190,7 +190,7 @@ export function App({ settings }: { settings: () => void }) {
         {w.game.state === 'failed' && <button type="button" className="bad" onClick={() => void ws.loadGame()}>{tr('The game’s files did not load. Try again')}</button>}
         <span className="grow" />
         {unsaved && w.kept ? <button type="button" className="hide-small" title={tr('Show the changes')} onClick={() => setComparing(true)}>{tr(unsaved === 1 ? tr('{0} file not saved') : tr('{0} files not saved'), unsaved)}</button> : w.kept && <span className="cut hide-small">{tr('Everything is saved')}</span>}
-        <span className="cut hide-small">{!w.kept ? tr('Practice, not saved') : w.store?.kind === 'browser' ? tr('in this browser') : tr('in the folder {0}', w.store?.name)}</span>
+        <span className="cut hide-small">{!w.kept ? tr('Practice, not saved') : w.store?.kind === 'browser' ? (onDesktop ? tr('in Sponge') : tr('in this browser')) : tr('in the folder {0}', w.store?.name)}</span>
       </footer>
 
       {problems && <Problems onClose={() => setProblems(false)} />}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { language, tr, within } from '../../core/i18n.ts'
 import { createPack } from '../../core/pack/create.ts'
 import type { SkinId } from '../../core/templates/skins.ts'
+import { onDesktop } from '../../storage/desktop.ts'
 import { canOpenFolders, pickFolder, readChosen, readDropped } from '../../storage/folder.ts'
 import { forgetProject, listProjects, type Project } from '../../storage/projects.ts'
 import { gameFilesAllowed } from '../../storage/vanilla.ts'
@@ -22,7 +23,7 @@ const ago = (t: number): string => {
   const days = Math.floor((Date.now() - t) / 86_400_000)
   return days < 1 ? tr('today') : days === 1 ? tr('yesterday') : new Date(t).toLocaleDateString(language, { day: 'numeric', month: 'long', year: 'numeric' })
 }
-const PLACE = { browser: tr('in this browser'), folder: tr('folder on this device'), bridge: tr('through the bridge') }
+const PLACE = { browser: onDesktop ? tr('in Sponge') : tr('in this browser'), folder: tr('folder on this device'), bridge: tr('through the bridge') }
 
 export function Start({ settings }: { settings: () => void }) {
   const { attempt, ask } = useVoice(), [projects, setProjects] = useState<Project[] | null>(null), [over, setOver] = useState(false), [kit, setKit] = useState<Kit | null>(null), [busy, setBusy] = useState(false)
@@ -103,7 +104,7 @@ export function Start({ settings }: { settings: () => void }) {
                     <Icon name={p.kind === 'browser' ? 'box' : 'folder'} />
                     <span className="grow"><strong style={{ fontWeight: 600 }}>{p.name.replace(/§./g, '')}</strong> <span className="muted small">{PLACE[p.kind as keyof typeof PLACE]}, {ago(p.opened)}</span></span>
                   </button>
-                  <Tool tiny icon="trash" label={tr('Remove {0}', p.name)} onClick={() => void ask({ title: tr('Remove {0}?', p.name), text: p.kind === 'browser' ? tr('It exists only in this browser. Export it first to keep it.') : tr('The files in the folder stay.'), yes: p.kind === 'browser' ? tr('Delete pack') : tr('Remove from list'), bad: true }).then((y) => y !== null && forgetProject(p.id).then(refresh))} />
+                  <Tool tiny icon="trash" label={tr('Remove {0}', p.name)} onClick={() => void ask({ title: tr('Remove {0}?', p.name), text: p.kind === 'browser' ? tr('It exists only here. Export it first to keep it.') : tr('The files in the folder stay.'), yes: p.kind === 'browser' ? tr('Delete pack') : tr('Remove from list'), bad: true }).then((y) => y !== null && forgetProject(p.id).then(refresh))} />
                 </div>
               ))}
             </div>

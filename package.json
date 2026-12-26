@@ -14,7 +14,10 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "bridge": "node bridge/bridge.ts",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "desktop": "tauri build",
+    "desktop:dev": "tauri dev",
+    "desktop:web": "vite build --mode desktop"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -38,6 +41,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
