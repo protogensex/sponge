@@ -1,0 +1,41 @@
+# Builds the program for Windows, macOS and Linux. Started by hand: Actions, Desktop app, Run workflow.
+# It publishes nothing. The files lie below the finished run, see docs/desktop.md for what to do with them.
+name: Desktop app
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux, on: ubuntu-22.04, bundles: 'deb,rpm,appimage', more: '' }
+          - { name: windows, on: windows-latest, bundles: nsis, more: '' }
+          # one program for Macs with Apple and with Intel processors
+          - { name: macos, on: macos-latest, bundles: dmg, more: '--target universal-apple-darwin' }
+    runs-on: ${{ matrix.on }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf
+      - if: matrix.name == 'macos'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: npm ci
+      - run: npm run desktop:web # the program is compiled around these pages
+      - run: cargo test --manifest-path desktop/Cargo.toml
+      - run: npx tauri build --bundles ${{ matrix.bundles }} ${{ matrix.more }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sponge-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            desktop/target/**/release/bundle/*/Sponge*.deb
+            desktop/target/**/release/bundle/*/Sponge*.rpm
+            desktop/target/**/release/bundle/*/Sponge*.AppImage
+            desktop/target/**/release/bundle/*/Sponge*.exe
+            desktop/target/**/release/bundle/*/Sponge*.dmg
