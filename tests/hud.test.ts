@@ -140,6 +140,9 @@ describe('parts of the game', () => {
     expect([at('answer1').y, at('answer2').x, at('answer1').x > at('answer0').x + at('answer0').w]).toEqual([at('answer0').y, at('answer0').x, true])
     const l = draw(pack, newScene({ kind: 'loading', title: 'Joining', text: 'Building terrain' }))
     expect([l.notes, seen(l).sort()]).toEqual([[], ['Building terrain', 'Joining']])
+    // the game moves menus in from the edges of a tablet. The background reaches the edges anyway, or the one of the game shows around it
+    const t = openScreen(library(pack), 'pieces.loading', { width: 590, height: 410, inset: [15, 4.4], sample: { values: {}, collections: {} } as never }), back = t.layout.boxes.get(findEl(t.root, 'back')!)!
+    expect([back.x <= 0, back.y <= 0, back.x + back.w >= 590, back.y + back.h >= 410]).toEqual([true, true, true, true])
   })
   it.each(Object.values(SKINS))('the pause menu keeps what the game needs, and the Discord button opens a window: $id', (skin) => {
     const pack = createPack('A', '')

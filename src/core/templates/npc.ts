@@ -31,7 +31,8 @@ export const npcParts = (skin: Skin): Record<string, Json> => ({
 /** What players see while a world or another dimension loads: a logo, two texts and a bar. */
 export const loadingParts = (skin: Skin): Record<string, Json> => ({
   loading: { type: 'panel', size: ['100%', '100%'], $grouped: true, controls: [
-    { back: { type: 'image', texture: 'textures/ui/White', color: [0.09, 0.085, 0.07], size: ['100%', '100%'], keep_ratio: false } },
+    // bigger than its panel, because the game moves that in from the edges of tablets and televisions
+    { back: { type: 'image', texture: 'textures/ui/White', color: [0.09, 0.085, 0.07], size: ['100% + 400px', '100% + 400px'], keep_ratio: false } },
     { logo: { ...brand(skin, [160, 72], 72), offset: [0, -44], layer: 2 } },
     { title: { type: 'label', ...told('#title_text'), color: [1, 1, 1], shadow: true, layer: 2, offset: [0, 12], size: ['90%', 'default'], text_alignment: 'center' } },
     { progress: { type: 'label', ...told('#progress_text'), color: [0.7, 0.7, 0.7], shadow: true, layer: 2, offset: [0, 28], size: ['90%', 'default'], text_alignment: 'center' } },
