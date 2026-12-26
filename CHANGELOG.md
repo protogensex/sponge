@@ -2,6 +2,19 @@
 
 The number has three parts. The last one goes up when mistakes are fixed, the middle one when something new is added, and the first one when old packs or habits stop working. It is set in `package.json`, and Sponge shows it in the settings under **Help**.
 
+## 1.9.0 (2026-12-27)
+
+New in the wiki, both with code for all eight kinds of server and an explanation of every step:
+
+- **Your own values**: how coins, names and lists get into a menu, so that one design shows something else to every player. With a menu to try it on
+- **Examples for your server**: a shop that sells, settings that stay, a travel menu
+- **Code for the server** in the editor leads there
+
+As in the game:
+
+- Headings have the letters of the game, in menus with `MinecraftTen` and in the titles and headers of data-driven forms. J, Q, X, Z, 4 to 9 and signs are still ours, until we have seen them
+- Data-driven forms: the ring of a switch that is off, and the colors of a locked text field
+
 ## 1.8.1 (2026-12-27)
 
 Found in the real game, on an iPad:
