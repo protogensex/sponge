@@ -93,10 +93,11 @@ PIECES.forEach((p, i) => {
 
 // ---- the look of the game: the four menus and the pieces again ----
 
+// all in one pack, or the free ones get the same names and the last one takes the place of the others
+const other = createPack('x', '')
 for (const id of SIMPLE) {
-  const other = createPack('x', '')
   addMenu(other, id, 'minecraft')
-  const all = other.json('ui/menus.json') as JsonObject, entry = (all.menus_root as { controls: JsonObject[] }).controls[0]!, [key, body] = Object.entries(entry)[0]!
+  const all = other.json('ui/menus.json') as JsonObject, entry = (all.menus_root as { controls: JsonObject[] }).controls.at(-1)!, [key, body] = Object.entries(entry)[0]!
   const mine = pack.json('ui/menus.json') as JsonObject
   pack.editTexts('x', [['ui/menus.json', `${stringify({ ...mine, ...Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith('mc_'))) })}\n`]])
   menus({ [`mc${key}`]: { ...(body as JsonObject), $mark: `ui:mc${id}:` } })
@@ -104,6 +105,7 @@ for (const id of SIMPLE) {
   while (buttons.length < PLACES[id]) buttons.push({ text: '', picture: '' })
   tests.push({ name: `Minecraft look: ${id}`, look: 'Gray like the normal menus of the game, dark inside. Buttons get a white edge and white text under the finger or mouse.', kind: 'ui', title: s.title.replace(/^ui:/, 'ui:mc'), text: s.text, buttons })
 }
+for (const [path, bytes] of other.entries()) if (path.startsWith('textures/') && !pack.has(path)) pack.editTexts('x', [[path, bytes]])
 {
   const shown = ['window', 'text_button', 'picture_button', 'switch', 'check', 'tabs', 'progress', 'grid', 'frame', 'line']
   shown.forEach((id, i) => {
@@ -226,9 +228,9 @@ tests.find((t) => t.name === 'Scoreboard, chat and line')!.look += ' A yellow st
 // ---- the same words in each kind of letters, in a frame that is as big as the words. The white line is 100 wide: a ruler for a photo ----
 {
   const words = 'Sponge makes menus 0123', row = (name: string, more: JsonObject): JsonObject => ({ [name]: { type: 'panel', size: ['100%', '100%c + 4px'], controls: [{ frame: { type: 'image', texture: 'textures/ui/White', color: [0.45, 0.2, 0.2], keep_ratio: false, size: ['100%c', '100%c'], anchor_from: 'top_left', anchor_to: 'top_left', controls: [{ words: { type: 'label', text: words, layer: 1, ...more } }] } }] } })
-  add('ui/test.json', { letters: { type: 'stack_panel', size: ['100% - 20px', '100%c'], controls: [{ ruler: { type: 'image', texture: 'textures/ui/White', keep_ratio: false, size: [100, 2] } }, { gap: { type: 'panel', size: ['100%', 4] } }, row('normal', {}), row('smooth', { font_type: 'smooth' }), row('smooth_two', { font_type: 'smooth', text: `${words}\n${words}` }), row('smooth_large', { font_type: 'smooth', font_size: 'large' }), row('ten', { font_type: 'MinecraftTen' })] } })
-  menus(window('t_letters', 'test.letters'))
-  tests.push({ name: 'Letters', look: 'The same words in five rows, each on a red field. Please take a screenshot of this one.', kind: 'ui', title: 'ui:t_letters:Letters', text: '', buttons: [{ text: 'one', picture: '' }] })
+  add('ui/test.json', { letters: { type: 'stack_panel', size: ['100% - 20px', '100%c'], controls: [{ ruler: { type: 'image', texture: 'textures/ui/White', keep_ratio: false, size: [100, 2] } }, { gap: { type: 'panel', size: ['100%', 4] } }, row('normal', {}), row('smooth', { font_type: 'smooth' }), row('smooth_two', { font_type: 'smooth', text: `${words}\n${words}` }), row('smooth_large', { font_type: 'smooth', font_size: 'large' }), row('ten', { font_type: 'MinecraftTen' }), row('ten_more', { font_type: 'MinecraftTen', text: 'JQXZ 456789 BDFH' }), row('ten_signs', { font_type: 'MinecraftTen', text: '.A,A:A!A?A-A/A(A)A+A%A' })] } })
+  menus(window('t_letters', 'test.letters', [240, 204]))
+  tests.push({ name: 'Letters', look: 'Rows of words, each on a red field. The fields are only there to measure the letters. Please take a screenshot of this one.', kind: 'ui', title: 'ui:t_letters:Letters', text: '', buttons: [{ text: 'one', picture: '' }] })
 }
 
 // ---- what is written in no document: Thai in a card, a rank as one character, addresses, and names in the slots of the hotbar ----
@@ -254,7 +256,7 @@ tests.find((t) => t.name === 'Scoreboard, chat and line')!.look += ' A yellow st
 }
 
 /** Not seen right in the game yet, in this order. These come first. */
-const FRESH = ['Menu: store', 'Thai in cards', 'Menu: lobby', 'Menu: pass', 'Menu: reward', 'Menu: featured', 'Menu: news', 'Menu: stats', 'Menu: sections', 'Menu: map', 'Minecraft look: lobby', 'Rank tags', 'Pause menu', 'Status box', 'Row of values', 'Row of values, gems', 'Row of values, kills', 'Small map', 'Tap hint', 'Side notification', 'Names of the hotbar', 'Piece: Side drawer', 'Piece: Moving arrow', 'Piece: Light rays', 'Piece: Speech bubble', 'Piece: Ribbon', 'Letters', 'Loading screen', 'Real chest']
+const FRESH = ['Rank tags', 'Loading screen', 'Minecraft look: lobby', 'Minecraft look: map', 'Letters', 'Own characters', 'Thai in cards', 'Pause menu', 'Names of the hotbar']
 for (const name of FRESH) if (!tests.some((t) => t.name === name)) throw new Error(`There is no test "${name}"`)
 const turn = (t: Test): number => (FRESH.indexOf(t.name) + 1 || FRESH.length + 1)
 tests.sort((a, b) => turn(a) - turn(b))
