@@ -2,6 +2,16 @@
 
 The number has three parts. The last one goes up when mistakes are fixed, the middle one when something new is added, and the first one when old packs or habits stop working. It is set in `package.json`, and Sponge shows it in the settings under **Help**.
 
+## 1.8.1 (2026-12-27)
+
+Found in the real game, on an iPad:
+
+- **Rank tags** stand on the line of the text. Before, they floated 27 pixels above it. Tags that you made with an older version stay as they are, so make those again
+- The background of the **Loading screen** reaches the edges of tablets and televisions. Add it once more to a pack that has it already
+- A picture that is missing from a folder of your pack is an error in **Problems** now, because players see a pink and black square there
+- The preview shows headings (`MinecraftTen`) and `smooth` letters as big as the game does, and own characters one pixel lower
+- With the size of a tablet or television, the preview always moves menus in from the edges, as the game does. Before, only **Safe areas** did that
+
 ## 1.8.0 (2026-12-26)
 
 New:
