@@ -1,6 +1,7 @@
 import { tr } from '../i18n.ts'
 import { insert, move, nodeAt, parse, remove, rename, set, type Json, type JsonObject, type Path } from '../json.ts'
 import type { Pack } from '../pack/pack.ts'
+import { isAuto, SPACE } from './auto.ts'
 import type { El, Where } from './build.ts'
 import { isObject, splitKey, type Library } from './library.ts'
 
@@ -171,6 +172,9 @@ export function renameEl(pack: Pack, el: El, name: string, base: string | null):
   if (!/^[\w$-]+$/.test(name)) throw new Error(tr('A name may only have letters, numbers and _'))
   const key = name + (base ? `@${base}` : ''), was = splitKey(String(t.path.at(-1))).name, edits: Edits = new Map(), top = t.path.length === 1, own = pack.text(t.file)!
   if (name === was) return { edits: new Map([[t.file, rename(own, t.path, key)]]), path: [...t.path.slice(0, -1), key] }
+  // the auto layout writes its gaps anew after every change, and finds them by their names
+  if (isAuto(el.parent) && SPACE.test(was)) throw new Error(tr('This gap belongs to the auto layout. Its size is in the settings of the stack'))
+  if (isAuto(el.parent) && SPACE.test(name)) throw new Error(tr('The auto layout uses this name for its gaps'))
   if (namesIn(own, t.path.slice(0, -2)).has(name)) throw new Error(tr('There is already an element "{0}" here', name))
   const ns = String((pack.json(t.file) as JsonObject).namespace ?? '')
   const readers = top ? new Set<string>() : readersOf(el)

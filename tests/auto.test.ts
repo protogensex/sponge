@@ -4,7 +4,7 @@ import { createPack } from '../src/core/pack/create.ts'
 import { autoLayout, autoOf, isAuto, setAuto, stackThem, swapEntries, tidyStacks } from '../src/core/ui/auto.ts'
 import { checkPack } from '../src/core/ui/check.ts'
 import { isVanillaFile } from '../src/core/ui/data/vanilla.ts'
-import { moveEl, removeEl, type Edits } from '../src/core/ui/edit.ts'
+import { moveEl, removeEl, renameEl, type Edits } from '../src/core/ui/edit.ts'
 import { Library } from '../src/core/ui/library.ts'
 import { belongsTo, groupsOf, pickOf, roomIn, stepInto } from '../src/core/ui/group.ts'
 import { relocate, unwrap, wrapThem } from '../src/core/ui/wrap.ts'
@@ -159,4 +159,17 @@ it('elements are dragged out of a stack, into it, and into another one', () => {
   expect(go('b', 'stack', { index: 5 })).toEqual(['all/stack/b'])
   expect(t.el('stack').children.map((c) => c.name)).toEqual(['a', 'gap_1', 'c', 'gap_2', 'b'])
   expect(checkPack(t.pack, new Library(packSources(t.pack), builtinLibrary()), isVanillaFile, false).filter((f) => f.level !== 'info')).toEqual([])
+})
+
+it('the gaps keep their names, and nobody else gets one of them', () => {
+  // a renamed gap would get a second one beside it, and an element called like a gap would be thrown away with them
+  const t = three()
+  t.stack('a', 'b', 'c')
+  expect(() => renameEl(t.pack, t.el('gap_1'), 'space', null)).toThrow(/auto layout/)
+  expect(() => renameEl(t.pack, t.el('a'), 'gap_7', null)).toThrow(/auto layout/)
+  t.put(renameEl(t.pack, t.el('a'), 'gap', null).edits)
+  expect(t.el('gap')).toBeTruthy()
+  // outside of such a stack the name is free
+  t.put(renameEl(t.pack, t.el('other'), 'gap_7', null).edits)
+  expect(t.el('gap_7')).toBeTruthy()
 })
