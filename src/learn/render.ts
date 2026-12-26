@@ -68,7 +68,7 @@ function samples(what: string, engine: string | undefined, at: 0 | 1): string {
   const show = (e: Engine): string => { const text = sampleCode(known, e); return `<code>${colored(text, LANGUAGE_OF[e], explained(text, false, at, (t) => t), stepsOf)}</code>` }
   const steps = walk.length ? `<ol class="walk">${walk.map((w, i) => `<li data-s="${i + 1}" tabindex="0">${w.says[at].replace(/`([^`]*)`/g, '<code>$1</code>')}</li>`).join('')}</ol>` : ''
   if (engine) return `<div class="walked"><figure class="code"><figcaption><span>${FILES[LANGUAGE_OF[engine as Engine]]}</span><button type="button" class="copy">${COPY[at]}</button></figcaption><pre>${show(engine as Engine)}</pre></figure>${steps}</div>`
-  return `<div class="walked"><figure class="code many"><figcaption><div role="tablist" aria-label="${at ? 'ซอฟต์แวร์เซิร์ฟเวอร์' : 'Server software'}">${ENGINES.map(([e, name], i) => `<button type="button" role="tab" data-engine="${e}" aria-selected="${i === 1}">${logo(LOGO_OF[e])}${name.replace(/ \(.*/, '')}</button>`).join('')}</div><button type="button" class="copy">${COPY[at]}</button></figcaption>${ENGINES.map(([e], i) => `<pre role="tabpanel" data-engine="${e}"${i === 1 ? '' : ' hidden'}>${show(e)}</pre>`).join('')}</figure>${steps}</div>`
+  return `<div class="walked"><figure class="code many"><figcaption><label class="engine">${ENGINES.map(([e], i) => `<span data-engine="${e}"${i === 1 ? '' : ' hidden'}>${logo(LOGO_OF[e])}</span>`).join('')}<select aria-label="${at ? 'ซอฟต์แวร์เซิร์ฟเวอร์' : 'Server software'}">${ENGINES.map(([e, name], i) => `<option value="${e}"${i === 1 ? ' selected' : ''}>${name.replace(/ \(.*/, '')}</option>`).join('')}</select></label><button type="button" class="copy">${COPY[at]}</button></figcaption>${ENGINES.map(([e], i) => `<pre data-engine="${e}"${i === 1 ? '' : ' hidden'}>${show(e)}</pre>`).join('')}</figure>${steps}</div>`
 }
 
 /** Folders and files as a tree. In the text: two spaces for each level, "/" at the end of a folder, and behind two spaces what it is for. */
@@ -93,6 +93,14 @@ function wordsIn(html: string, words: readonly (readonly [string, string])[]): s
     return part.replace(new RegExp(`(?<![\\w-])(${[...left.keys()].map((w) => w.replace(/[-/]/g, '\\$&')).join('|')})(s?)(?![\\w-])`, 'gi'), (all, w: string) => { const m = left.get(w.toLowerCase()); if (!m) return all; left.delete(w.toLowerCase()); return `<span class="ex" tabindex="0" data-w="${whyOf(m)}">${all}</span>` })
   }).join('')
 }
+/** Quotes and apostrophes as in a book. Not in code, where they mean something. */
+function quotes(html: string): string {
+  let inside = 0
+  return html.split(/(<[^>]*>)/).map((part) => {
+    if (/^<\/?(code|pre|kbd|figure|script)\b/.test(part)) { inside += part.startsWith('</') ? -1 : 1; return part }
+    return part.startsWith('<') || inside ? part : part.replace(/(?<=^|[\s(])(?:&quot;|")/g, '“').replace(/&quot;|"/g, '”').replace(/(?<=[\p{L}\d])(&#39;|')/gu, '’')
+  }).join('')
+}
 const HARD = ['actionbar', 'binding', 'collection', 'factory', 'glyph', 'hud', 'manifest', 'namespace', 'nine-slice', 'ore ui', 'behavior pack', 'toast', 'sidebar', 'bds', 'tick', 'uuid', 'packet', 'event', 'plugin', 'add-on', 'component', 'molang', 'geometry', 'realms', 'nethernet', 'library']
 
 const logo = (name: Logo): string => (name === 'script' ? icon('script') : `<img class="mark" src="/logos/servers/${name}.webp" width="64" height="64" alt="" loading="lazy" />`)
@@ -112,11 +120,12 @@ const clip = (name: string, at: 0 | 1): string => { const big = name === 'menus'
 /** The first page: ways for a goal, the lessons, and everything there is. */
 function home(at: 0 | 1): string {
   const titleOf = (slug: string): string => { const t = ALL.find((x) => x.slug === slug); if (!t) throw new Error(`There is no page "${slug}"`); return t.title[at] }, lessons = LESSONS.flatMap((g) => g.lessons)
-  return `<h2>${at ? 'เริ่มจากสิ่งที่อยากทำ' : 'Begin with what you want to do'}</h2>
+  return `<p id="again" hidden>${at ? 'อ่านต่อจากเดิม:' : 'You stopped at'} <a href="#home"></a></p>
+<h2>${at ? 'เริ่มจากสิ่งที่อยากทำ' : 'Begin with what you want to do'}</h2>
 <div class="routes">${ROUTES.map((r) => `<section>${icon(r.icon)}<h3>${r.title[at]}</h3><p class="muted">${r.about[at]}</p><ol>${r.steps.map((s) => `<li><a href="#${s}">${titleOf(s)}</a></li>`).join('')}</ol></section>`).join('')}</div>
 <h2>${at ? 'หรือเรียนในตัวแก้ไข' : 'Or learn inside the editor'}</h2>
 <div class="learned"><p>${at ? `${lessons.length} บทเรียนสั้น ๆ พาทำทีละขั้นในแพ็กสำหรับฝึก และบอกว่าทำไม Minecraft ถึงเป็นแบบนั้น` : `${lessons.length} short lessons lead you step by step through a pack for practice, and tell you why Minecraft works that way.`}</p><progress max="${lessons.length}" value="0" aria-label="${at ? 'บทเรียนที่ทำแล้ว' : 'Lessons done'}"></progress><p class="muted small" id="count" data-of="${at ? 'ทำแล้ว {0} จาก {1}' : '{0} of {1} done'}"></p><p class="ends"><a class="btn main" data-next href="${at ? '../' : ''}../app/?lesson=${lessons[0]!.slug}"><span>${at ? 'บทต่อไป:' : 'Next lesson:'}</span> <b>${lessons[0]!.title[at]}</b></a><a class="btn" href="#lessons">${at ? 'บทเรียนทั้งหมด' : 'All lessons'}</a></p></div>
-<h2>${at ? 'ทุกหน้า' : 'All pages'}</h2>
+<h2 id="home/all">${at ? 'ทุกหน้า' : 'All pages'}</h2>
 ${PARTS.map((part, i) => `<h3 class="part">${part.title[at]}</h3><p class="muted about">${part.about[at]}</p><div class="index">${TOPICS.filter((g) => g.part === i).map((g) => `<section><h4>${icon(g.icon)}${g.title[at]}</h4><p class="muted">${g.about[at]}</p><ul>${g.topics.filter((t) => t.slug !== 'home').map((t) => `<li><a href="#${t.slug}">${t.logo ? logo(t.logo) : ''}${t.title[at]}</a></li>`).join('')}</ul></section>`).join('')}</div>`).join('')}`
 }
 
@@ -144,17 +153,22 @@ export function learnPage(language: 'en' | 'th', read: (language: 'en' | 'th', s
       .replace(/<!--\{\{clip ([\w/-]+)\}\}-->/g, (_, name: string) => clip(name, at))
       .replace(/<!--\{\{live (\w+)\}\}-->/g, (_, name: string) => `<div class="live" data-live="${name}"></div>`)
       .replace(/<!--\{\{(\w+)\}\}-->/g, (_, n: string) => { if (!ready[n as keyof typeof ready]) throw new Error(`${t.slug}: there is no table "${n}"`); return ready[n as keyof typeof ready] })
-      .replace(/:(\w+):(?= )/g, (all, name: Logo) => (LOGOS.includes(name) ? logo(name) : all))
+      .replace(/:(\w+): /g, (all, name: Logo) => (LOGOS.includes(name) ? `${logo(name)}&nbsp;` : all)) // never alone at the end of a line
       .replaceAll('id="@/', `id="${t.slug}/`)
     const parts = [...body.matchAll(/<h2 id="([^"]*)">(.*?)<\/h2>/g)].map(([, id, title]) => `<a href="#${id}">${title}</a>`)
     if (t.slug !== 'words') body = wordsIn(body, words)
+    body = quotes(body)
+    // a heading leads to itself, so that its address can be sent to somebody
+    if (t.slug !== 'home') body = body.replace(/(<h2 id="([^"]*)">)(.*?)<\/h2>/g, '$1<a class="here" href="#$2">$3</a></h2>')
+    // small screens have no room for the list at the side
+    if (parts.length > 2) body = body.replace(/<p>[\s\S]*?<\/p>/, (first) => `${first}<details class="parts"><summary>${at ? 'ในหน้านี้' : 'On this page'}</summary>${parts.join('')}</details>`)
     const own = lessons.filter((l) => l.page === t.slug)
     if (own.length) body = `<p class="handson">${own.map((l) => `${lessonLink(l, at).replace('<a ', '<a class="btn" ')}${at ? 'บทเรียน:' : 'Lesson:'} <b>${l.title[at]}</b></a>`).join('')}</p>${body}`
     // whoever comes from a search sees at once that this is not made in the editor
     if (t.slug !== 'tools' && TOPICS.find((g) => g.topics.includes(t))!.part === 2) body = `<p class="outside muted">${at ? 'Sponge ไม่มีเครื่องมือเฉพาะสำหรับสิ่งนี้ แต่เปิดไฟล์เป็นข้อความได้' : 'Sponge has no tools of its own for this, but it opens the files as text.'} <a href="#tools">${at ? 'โปรแกรมที่ใช้ทำ' : 'Programs for it'}</a></p>${body}`
     const step = (to: (typeof ALL)[number] | undefined, kind: string, word: string): string => (to ? `<a class="${kind}" href="#${to.slug}"><span class="muted">${word}</span>${to.title[at]}</a>` : '')
     const toc = parts.length > 1 ? `<nav class="toc" aria-label="${at ? 'ในหน้านี้' : 'On this page'}"><p>${at ? 'ในหน้านี้' : 'On this page'}</p>${parts.join('')}</nav>` : ''
-    return `<article id="${t.slug}"${t.slug === 'home' ? ' class="overview"' : ''}><div class="text"><h1>${t.slug === 'home' ? (at ? 'เรียนรู้' : 'Learn') : `${t.logo ? logo(t.logo) : ''}${t.title[at]}`}</h1>${body}<nav class="steps" aria-label="${at ? 'หน้าถัดไปและก่อนหน้า' : 'Next and previous page'}">${step(ALL[i - 1], 'before', at ? 'ก่อนหน้า' : 'Before')}${step(ALL[i + 1], 'after', at ? 'ถัดไป' : 'Next')}</nav></div>${toc}</article>`
+    return `<article id="${t.slug}"${t.slug === 'home' ? ' class="overview"' : ''}><div class="text"><h1>${t.slug === 'home' ? (at ? 'เรียนรู้' : 'Learn') : `${t.logo ? logo(t.logo) : ''}${t.title[at]}`}</h1>${body}${['home', 'lessons'].includes(t.slug) ? '' : `<p class="fix"><a class="out" href="https://github.com/qwrtsdev/sponge/edit/main/docs/learn/${language}/${t.slug}.md" rel="noreferrer">${at ? 'เสนอแก้ไขหน้านี้' : 'Suggest a change'}</a></p>`}<nav class="steps" aria-label="${at ? 'หน้าถัดไปและก่อนหน้า' : 'Next and previous page'}">${step(ALL[i - 1], 'before', at ? 'ก่อนหน้า' : 'Before')}${step(ALL[i + 1], 'after', at ? 'ถัดไป' : 'Next')}</nav></div>${toc}</article>`
   }).join('\n')
   return { nav, articles: `<style>${colorStyles()}</style>\n${articles}\n<script type="application/json" id="whys">${JSON.stringify(allWhys()).replaceAll('<', '\\u003c')}</script>` }
 }

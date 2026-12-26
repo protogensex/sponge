@@ -62,22 +62,32 @@ function mark(): void {
   // pages that were read are ticked off in the ways of the overview
   const seen = new Set(kept<string[]>('sponge:read', [])).add(at.hash.slice(1))
   localStorage.setItem('sponge:read', JSON.stringify([...seen]))
+  // the overview offers the page that was read last
+  if (at !== links[0]) localStorage.setItem('sponge:last', JSON.stringify(at.hash))
+  const last = links.find((a) => a.hash === kept('sponge:last', '')), again = document.getElementById('again')!
+  again.hidden = !last
+  if (last) Object.assign(again.querySelector('a')!, { href: last.hash, textContent: last.textContent })
   for (const li of $$('.routes li')) li.toggleAttribute('data-read', seen.has(li.querySelector('a')!.hash.slice(1)))
   for (const g of groups) g.open = g.contains(at)
   watch(document.getElementById(at.hash.slice(1))!)
 }
 
 // "On this page" follows what is being read
-let seen: IntersectionObserver | null = null
+let seen: IntersectionObserver | null = null, follow = (): void => {}
+addEventListener('scroll', () => follow(), { passive: true })
 function watch(page: HTMLElement): void {
   seen?.disconnect()
   const parts = $$<HTMLAnchorElement>('.toc a', page), above = new Set<string>()
   if (!parts.length) return
+  follow = () => {
+    // the last parts may be too short to reach the top
+    const now = innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0 ? parts.at(-1) : parts.filter((a) => above.has(a.hash.slice(1))).at(-1)
+    for (const a of parts) a.toggleAttribute('data-on', a === now)
+  }
   seen = new IntersectionObserver((all) => {
     for (const e of all) e.isIntersecting || e.boundingClientRect.top > innerHeight / 3 ? above.delete(e.target.id) : above.add(e.target.id)
     for (const e of all) if (e.isIntersecting) above.add(e.target.id)
-    const now = parts.filter((a) => above.has(a.hash.slice(1))).at(-1)
-    for (const a of parts) a.toggleAttribute('data-on', a === now)
+    follow()
   }, { rootMargin: '0px 0px -66% 0px' })
   for (const a of parts) seen.observe(document.getElementById(a.hash.slice(1))!)
 }
@@ -127,51 +137,61 @@ const fit = (box: HTMLElement): void => { const pre = $$('pre', box).find((p) =>
 // ---- code: one server for all boxes, the same as in the editor ----
 function choose(engine: string): void {
   for (const f of $$('.many')) {
-    if (!f.querySelector(`[role=tab][data-engine="${engine}"]`)) return
-    for (const t of $$('[role=tab]', f)) { t.setAttribute('aria-selected', String(t.dataset.engine === engine)); t.tabIndex = t.dataset.engine === engine ? 0 : -1 }
-    for (const p of $$('[role=tabpanel]', f)) p.hidden = p.dataset.engine !== engine
+    if (!f.querySelector(`pre[data-engine="${engine}"]`)) return
+    f.querySelector('select')!.value = engine
+    for (const p of $$('[data-engine]', f)) p.hidden = p.dataset.engine !== engine
   }
   $$('.walked').forEach(fit)
 }
 choose(kept<{ language?: string }>('sponge:general', {}).language ?? 'js')
 document.addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('.copy, [role=tab]')
-  if (!b) return
-  if (b.matches('.copy')) {
-    const said = b.textContent
-    void navigator.clipboard.writeText($$('pre', b.closest('figure')!).find((p) => !p.hidden)!.textContent!).then(() => { b.textContent = thai ? 'คัดลอกแล้ว' : 'Copied'; setTimeout(() => (b.textContent = said), 1400) })
-    return
-  }
+  const b = (e.target as Element).closest<HTMLElement>('.copy')
+  if (!b || b.dataset.done === '') return
+  const said = b.textContent
+  void navigator.clipboard.writeText($$('pre', b.closest('figure')!).find((p) => !p.hidden)!.textContent!).then(() => { b.dataset.done = ''; b.textContent = thai ? 'คัดลอกแล้ว' : 'Copied'; setTimeout(() => (b.textContent = said, delete b.dataset.done), 1400) })
+})
+document.addEventListener('change', (e) => {
+  const s = (e.target as Element).closest<HTMLSelectElement>('.engine select')
+  if (!s) return
   // the box stays where it is, although the ones above it get another height
-  const y = b.getBoundingClientRect().top
-  choose(b.dataset.engine!)
-  localStorage.setItem('sponge:general', JSON.stringify({ ...kept('sponge:general', {}), language: b.dataset.engine }))
-  scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' })
+  const y = s.getBoundingClientRect().top
+  choose(s.value)
+  localStorage.setItem('sponge:general', JSON.stringify({ ...kept('sponge:general', {}), language: s.value }))
+  scrollBy({ top: s.getBoundingClientRect().top - y, behavior: 'instant' })
 })
 document.addEventListener('keydown', (e) => {
-  const tab = (e.target as Element).closest<HTMLElement>('[role=tab]'), way = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-  if (tab && way) {
-    const all = $$('[role=tab]', tab.parentElement!), to = all[(all.indexOf(tab) + way + all.length) % all.length]!
-    to.click()
-    to.focus()
-  }
   if (e.key === '/' && !(e.target as Element).closest('input') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (nav.checkVisibility()) find.focus() }
 })
 
 // ---- search: every part of every page ----
-interface Part { hash: string; page: string; title: string; text: string; first: boolean }
+interface Part { hash: string; page: string; title: string; text: string; code: string; first: boolean }
 let parts: Part[] | null = null
 const found = document.getElementById('found')!
 /** All parts of all pages, from one heading to the next. Read when somebody searches for the first time. */
 const read = (): Part[] => links.flatMap((a) => {
-  const page = document.getElementById(a.hash.slice(1))!, out: Part[] = [{ hash: a.hash, page: a.textContent!, title: a.textContent!, text: '', first: true }]
+  const page = document.getElementById(a.hash.slice(1))!, out: Part[] = [{ hash: a.hash, page: a.textContent!, title: a.textContent!, text: '', code: '', first: true }]
   for (const e of page.querySelector('.text')!.children) {
-    if (e.matches('.steps, .routes, .index')) continue
-    if (e.matches('h2[id]')) out.push({ hash: `#${e.id}`, page: a.textContent!, title: e.textContent!, text: '', first: false })
-    else out.at(-1)!.text += ` ${e.textContent!.replace(/\s+/g, ' ')}`
+    if (e.matches('.steps, .routes, .index, .parts, .fix, #again')) continue
+    if (e.matches('h2[id]')) out.push({ hash: `#${e.id}`, page: a.textContent!, title: e.textContent!, text: '', code: '', first: false })
+    // the table of servers is only yes and no. In others, every cell is a piece of its own
+    else if (!e.matches('.support, .notes')) {
+      const flat = (of: string): string => ` ${$$(of, e).map((x) => x.textContent).join(' ')}`.replace(/\s+/g, ' '), many = e.matches('.wideTable, .code, .walked')
+      out.at(-1)!.text += many ? flat('th, td, li') : ` ${e.textContent!.replace(/\s+/g, ' ')}`
+      if (many) out.at(-1)!.code += flat('pre')
+    }
   }
   return out
 })
+/** Some words before and after a place, without cutting one in half. Thai has no spaces between words, so there it may. */
+function around(text: string, at: number): string {
+  const from = at > 24 ? text.indexOf(' ', at - 24) + 1 || at : 0, to = text.length > at + 56 ? text.lastIndexOf(' ', at + 56) : text.length
+  return `${from ? '… ' : ''}${text.slice(from > at ? at : from, to > at ? to : at + 56).trim()}${to < text.length ? ' …' : ''}`
+}
+/** Writes a text and marks what was searched for. */
+function lit(to: HTMLElement, text: string, words: readonly string[]): void {
+  const safe = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+  to.replaceChildren(...text.split(new RegExp(`(${safe})`, 'gi')).map((t, i) => (i % 2 ? Object.assign(document.createElement('mark'), { textContent: t }) : t)))
+}
 find.addEventListener('input', () => {
   const words = find.value.toLowerCase().split(/\s+/).filter(Boolean)
   for (const g of [...groups, ...$$('.part', nav)]) g.hidden = words.length > 0
@@ -179,13 +199,13 @@ find.addEventListener('input', () => {
   document.getElementById('nothing')!.hidden = true
   if (!words.length) return
   const has = (t: string): boolean => words.every((w) => t.toLowerCase().includes(w))
-  const hits = (parts ??= read()).filter((p) => has(`${p.page} ${p.title} ${p.text}`)).map((p) => ({ p, rank: (p.first && has(p.title) ? 0 : has(p.title) ? 1 : p.first ? 2 : 3) })).sort((a, b) => a.rank - b.rank).slice(0, 30)
-  found.replaceChildren(...hits.map(({ p }) => {
-    const a = document.createElement('a'), name = document.createElement('strong'), where = document.createElement('span'), at = p.text.toLowerCase().indexOf(words[0]!)
+  const hits = (parts ??= read()).map((p) => ({ p, text: has(`${p.page} ${p.title} ${p.text}`) ? p.text : p.code })).filter(({ p, text }) => has(`${p.page} ${p.title} ${text}`)).map(({ p, text }) => ({ p, text, rank: p.first && has(p.title) ? 0 : has(p.title) ? 1 : text === p.code ? 4 : p.first ? 2 : 3 })).sort((a, b) => a.rank - b.rank).slice(0, 30)
+  found.replaceChildren(...hits.map(({ p, text }) => {
+    const a = document.createElement('a'), name = document.createElement('strong'), where = document.createElement('span'), at = text.toLowerCase().indexOf(words[0]!)
     a.href = p.hash
-    name.textContent = p.title
+    lit(name, p.title, words)
     where.className = 'muted'
-    where.textContent = `${p.first ? '' : `${p.page}. `}${at < 0 ? p.text.slice(0, 70) : `${at > 24 ? '…' : ''}${p.text.slice(Math.max(0, at - 24), at + 50)}`}`.trim()
+    lit(where, `${p.first ? '' : `${p.page}: `}${around(text, Math.max(0, at))}`, words)
     a.append(name, where)
     return a
   }))
@@ -197,6 +217,14 @@ find.addEventListener('keydown', (e) => {
   const first = found.querySelector('a')
   if (e.key === 'Enter' && first && !found.hidden) location.hash = first.hash
   if (e.key === 'Escape' && find.value) { e.preventDefault(); find.value = ''; find.dispatchEvent(new Event('input')) }
+})
+
+// up and down through what was found, and back into the field
+nav.addEventListener('keydown', (e) => {
+  const all = found.hidden ? [] : [find, ...$$('a', found)], at = all.indexOf(e.target as HTMLElement), to = all[at + (e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0)]
+  if (at < 0 || !to || to === e.target) return
+  e.preventDefault()
+  to.focus()
 })
 
 // ---- films and parts to play with, only while they are seen ----

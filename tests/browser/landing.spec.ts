@@ -187,6 +187,41 @@ test('the wiki shows one page at a time, finds words and keeps the page in the o
   await expect(page.locator('h1:visible')).toHaveText('การคำนวณ')
 })
 
+test('the wiki finds with the keyboard, links to its parts, and knows where somebody stopped', async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 900 })
+  await page.goto('/learn/#cards')
+  await page.keyboard.press('/')
+  await page.keyboard.type('boss bar')
+  const found = page.locator('#found a')
+  await expect(found.first().locator('mark').first()).toHaveText(/boss|bar/i)
+  // the table of servers only says yes and no
+  await expect(page.locator('#found')).not.toContainText('YesYes')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect(found.nth(1)).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowUp')
+  await expect(page.getByLabel('Find in all pages')).toBeFocused()
+  // what stands only in code comes after what stands in texts
+  await page.getByLabel('Find in all pages').fill('ActionFormData')
+  await expect(found.first()).toBeVisible()
+  await page.locator('article:visible h2 a', { hasText: 'Fill a card' }).click()
+  await expect(page).toHaveURL(/#cards\/fill-a-card$/)
+  await expect(page.locator('article:visible .parts')).toBeHidden()
+  // at the end of the page the last part is marked, although it never reaches the top
+  await page.locator('article:visible .toc').getByRole('link', { name: 'References' }).click()
+  await expect(page.locator('article:visible .toc a[data-on]')).toHaveText('References')
+  await page.goto('/learn/')
+  await expect(page.locator('#again a')).toHaveText('Cards with many values')
+  // on a phone the parts of the page stand below its first lines
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/learn/#cards')
+  await page.locator('article:visible .parts summary').click()
+  await page.locator('article:visible .parts').getByRole('link', { name: 'Good to know' }).click()
+  await expect(page).toHaveURL(/#cards\/good-to-know$/)
+  await expect(page.locator('article:visible h2', { hasText: 'Good to know' })).toBeInViewport()
+})
+
 test('the wiki scrolls also with the pointer over a table or code, and code follows the server that was chosen', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1300, height: 700 })
@@ -200,7 +235,7 @@ test('the wiki scrolls also with the pointer over a table or code, and code foll
   await page.goto('/learn/#forms')
   const box = page.locator('article:visible .many').first()
   await expect(box.locator('pre:visible')).toContainText('ActionFormData')
-  await box.getByRole('tab', { name: 'PocketMine' }).click()
+  await box.getByLabel('Server software').selectOption('PocketMine')
   await expect(box.locator('pre:visible')).toContainText('implements Form')
   await box.getByRole('button', { name: 'Copy' }).click()
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('implements Form')

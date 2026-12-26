@@ -10,6 +10,13 @@ New in the wiki, both with code for all eight kinds of server and an explanation
 - **Examples for your server**: a shop that sells, settings that stay, a travel menu
 - **Code for the server** in the editor leads there
 
+The wiki is easier to use:
+
+- One field above a code box chooses the server, in place of eight tabs in two rows
+- The search shows where a word stands, understands the arrow keys, and leaves out the bare tables of yes and no
+- Phones and tablets have **On this page** below the first lines, every heading has an address, and the overview knows where you stopped
+- What goes on sideways fades out at the edge, and everything to press is big enough for a finger
+
 As in the game:
 
 - Headings have the letters of the game, in menus with `MinecraftTen` and in the titles and headers of data-driven forms. J, Q, X, Z, 4 to 9 and signs are still ours, until we have seen them
