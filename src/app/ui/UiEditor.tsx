@@ -275,7 +275,8 @@ export function UiEditor({ path, onExport }: { path: string; onExport: () => voi
     { label: tr('Auto layout'), icon: 'layout', keys: 'Shift A', off: none, run: act.auto },
     { label: tr('Swap positions'), icon: 'repeat', keys: 'Shift X', off: some !== 2, run: act.swap },
     null,
-    { label: tr('Align'), icon: 'align-start-vertical', off: none, items: ARRANGE.filter(([how]) => !how.endsWith('spread')).map((a) => align(...a)) },
+    { label: tr('Align'), icon: 'align-start-vertical', off: none, items: ARRANGE.filter(([how]) => /start|middle|end$/.test(how)).map((a) => align(...a)) },
+    { label: tr('Same size'), icon: 'scale', off: some < 2, items: ARRANGE.filter(([how]) => how.endsWith('same')).map((a) => align(...a)) },
     { label: tr('Distribute'), icon: 'align-horizontal-space-between', off: some < 3, items: ARRANGE.filter(([how]) => how.endsWith('spread')).map((a) => align(...a)) },
     ordering(none),
     ...grouping(none, none),
@@ -568,6 +569,18 @@ function actions(get: () => Stage | null, attempt: Attempt, say: ReturnType<type
     }),
     /** Lines the selection up with the element that was selected last, or a single one with what is around it. */
     arrange: (how: Arrange) => run((el, s) => {
+      // as wide or high as the one that was selected last, whatever way its size is written
+      if (how.endsWith('same')) {
+        const axis = how[0] === 'x' ? 0 : 1, like = s.boxOf(el), edits = new Map<string, string>()
+        for (const e of s.chosen) {
+          const b = s.boxOf(e), now = ownValue(ws.pack!, e, 'size') ?? e.props.size, side = axis ? 'h' : 'w'
+          if (e === el || !b || !like || ws.isMarked('locked', e) || Math.abs(b[side] - like[side]) < 0.01) continue
+          const size = Array.isArray(now) && now.length === 2 ? [...now] : [Math.round(b.w), Math.round(b.h)]
+          size[axis] = Math.round(like[side] * 100) / 100
+          setProps(ws.pack!, ws.library, e, { size }, edits)
+        }
+        return ws.apply(tr('Same size'), edits)
+      }
       const some = s.chosen.filter((e) => !ws.isMarked('locked', e) && !s.inStack(e) && s.boxOf(e)), to = s.boxOf(s.chosen.length > 1 ? el : (el.parent ?? el)), edits = new Map<string, string>()
       if (!some.length || !to) throw new Error(tr('The stack places this one itself'))
       arrange(some.map((e) => s.boxOf(e)!), how, to).forEach((by, i) => {

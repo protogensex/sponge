@@ -4,7 +4,7 @@ interface Rect {
   w: number
   h: number
 }
-export type Arrange = `${'x' | 'y'}-${'start' | 'middle' | 'end' | 'spread'}`
+export type Arrange = `${'x' | 'y'}-${'start' | 'middle' | 'end' | 'spread' | 'same'}`
 
 /**
  * How far each box has to move, in whole pixels. Start, middle and end line the boxes up with {@link to}. Spread leaves the first and the

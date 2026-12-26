@@ -2186,4 +2186,7 @@ export const TH: Record<string, string> = {
   'Without "pbr" in "capabilities" the game ignores {0}': 'ถ้าไม่มี "pbr" ใน "capabilities" เกมจะไม่สนใจ {0}',
   'This gap belongs to the auto layout. Its size is in the settings of the stack': 'ช่องว่างนี้เป็นของการจัดเรียงอัตโนมัติ ปรับขนาดได้ในการตั้งค่าของชุดเรียง',
   'The auto layout uses this name for its gaps': 'การจัดเรียงอัตโนมัติใช้ชื่อนี้กับช่องว่าง',
+  'Same width': 'กว้างเท่ากัน',
+  'Same height': 'สูงเท่ากัน',
+  'Same size': 'ขนาดเท่ากัน',
 }

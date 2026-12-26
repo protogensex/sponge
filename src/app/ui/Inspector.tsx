@@ -63,6 +63,7 @@ export const ARRANGE: [Arrange, string, string][] = [
   ['x-start', 'align-start-vertical', tr('Align left')], ['x-middle', 'align-center-vertical', tr('Align horizontal centers')], ['x-end', 'align-end-vertical', tr('Align right')],
   ['y-start', 'align-start-horizontal', tr('Align top')], ['y-middle', 'align-center-horizontal', tr('Align vertical centers')], ['y-end', 'align-end-horizontal', tr('Align bottom')],
   ['x-spread', 'align-horizontal-space-between', tr('Distribute horizontally')], ['y-spread', 'align-vertical-space-between', tr('Distribute vertically')],
+  ['x-same', 'arrows-horizontal', tr('Same width')], ['y-same', 'arrows-vertical', tr('Same height')],
 ]
 
 type Change = (props: Record<string, Json | undefined>, label?: string, join?: boolean) => void
@@ -97,7 +98,7 @@ function Panel({ el, count, stage, change, onArrange }: { el: El; count: number;
         </div>
         {(count > 1 || (target && el.parent && !stage.inStack(el))) && (
           <div className="arrange" role="group" aria-label={count > 1 ? tr('Align to the last one selected') : tr('Place in what is around it')}>
-            {ARRANGE.filter(([how]) => count > 2 || !how.endsWith('spread')).map(([how, icon, label]) => <Tool key={how} icon={icon} label={label} onClick={() => onArrange(how)} />)}
+            {ARRANGE.filter(([how]) => count > (how.endsWith('spread') ? 2 : how.endsWith('same') ? 1 : 0)).map(([how, icon, label]) => <Tool key={how} icon={icon} label={label} onClick={() => onArrange(how)} />)}
           </div>
         )}
         {count < 2 && target && !target.borrowed && <div className="props">

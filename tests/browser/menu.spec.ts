@@ -451,6 +451,11 @@ test('elements line up on every side and get the same gaps, as one step', async 
   await page.keyboard.press('Control+z')
   await page.keyboard.press('Control+z')
   await expect.poll(boxes).toEqual(start)
+  // all as wide as the one that was selected last
+  await press('Same width')
+  await expect.poll(async () => (await boxes()).map(([, , w, h]) => [w, h])).toEqual([[10, 10], [10, 20], [10, 10]])
+  await page.keyboard.press('Control+z')
+  await expect.poll(boxes).toEqual(start)
   // one alone goes to the middle of what is around it
   await page.evaluate((id) => window.ws.select([id]), `${GRID}/panel3`)
   await expect(page.locator('.arrange').getByRole('button')).toHaveCount(6)
