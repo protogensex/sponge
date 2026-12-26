@@ -2165,4 +2165,5 @@ export const TH: Record<string, string> = {
   'This pack is open in another tab too. What is saved last replaces the other. Close one of them.': 'แพ็กนี้เปิดอยู่ในแท็บอื่นด้วย อันที่บันทึกทีหลังจะทับอีกอัน ปิดไปหนึ่งแท็บ',
   'Continue here': 'ทำต่อที่นี่',
   'Something went wrong': 'เกิดข้อผิดพลาด',
+  'There is no picture "{0}"': 'ไม่มีรูป "{0}"',
 }

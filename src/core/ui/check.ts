@@ -44,6 +44,9 @@ const listing = (file: string): Fix => ({ label: tr('Add it to {0}', DEFS), safe
 /** Names of files in the game itself. Known without Mojang's files, so that "is this listed?" can be answered. */
 export type IsVanilla = (path: string) => boolean
 
+/** Folders in which the game has pictures. */
+const GAME_FOLDERS = /^textures\/ui\/(bubble|default_cast|game_tip_animations|sidebar_icons)\//
+
 const CHESTS = ['ui/chest_screen.json', 'ui/pocket_containers.json']
 /** Computers and phones have a chest screen each. Whoever changes only one leaves half of the players with the old one. */
 function halfChest(pack: Pack): Finding[] {
@@ -374,12 +377,22 @@ class Checker {
     if (!names.includes(v) && !names.some((n) => n.startsWith('$'))) this.mean('error', tr('There is no child named "{0}"', v), at, closest(v, names), (n) => this.set(at, n))
   }
 
+  private pictures: string[] | null = null
+  /** Whether the pack has pictures in the same folder, and the game has none there. */
+  private ownFolder(v: string): boolean {
+    const folder = v.slice(0, v.lastIndexOf('/') + 1)
+    if (!/^textures\/ui\/./.test(folder) || GAME_FOLDERS.test(folder)) return false
+    this.pictures ??= this.pack.paths().filter((p) => /^textures\/ui\/.+\.(png|tga|jpe?g)$/i.test(p)).map((p) => p.replace(/\.\w+$/, ''))
+    return this.pictures.some((p) => p.startsWith(folder))
+  }
+
   private texture(v: string, at: Path): void {
     if (!v || v.startsWith('#') || v.startsWith('(')) return
     if (this.pack.texturePath(v)) return
     if (/\.(png|tga)$/i.test(v)) return this.say('warning', tr('Write the path of a picture without its ending'), at, undefined, this.set(at, v.replace(/\.(png|tga)$/i, ''), true))
     const other = this.pack.paths().find((p) => p.toLowerCase().replace(/\.\w+$/, '') === v.toLowerCase())
     if (other) this.say('error', tr('The file is called "{0}"', other), at, tr('Big and small letters count'), this.set(at, other.replace(/\.\w+$/, ''), true))
+    else if (this.ownFolder(v)) this.mean('error', tr('There is no picture "{0}"', v), at, closest(v, this.pictures!), (n) => this.set(at, n))
     else if (/^textures\/ui\//.test(v) && !this.vanillaLoaded) this.say('info', tr('The pack has no picture "{0}"', v), at, tr('Fine if it is one of the game'))
   }
 

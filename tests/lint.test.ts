@@ -92,6 +92,14 @@ describe('other files', () => {
     p.writeBitmap('font/glyph_E1.png', createBitmap(100, 100))
     expect(checkFiles(p).map((f) => f.message).join()).toContain('divisible by 16')
   })
+  it('finds pictures that are missing from a folder of the pack', () => {
+    // players see a pink and black square there. Folders of the game stay a hint, because the pack may use its pictures
+    const image = (texture: string) => ({ type: 'image', texture }), p = pack({ 'ui/a.json': { namespace: 'a', x: { type: 'panel', controls: [{ a: image('textures/ui/own/frme') }, { b: image('textures/ui/other') }, { c: image('textures/ui/own/frame') }, { d: image('textures/ui/bubble/right') }] } }, 'ui/_ui_defs.json': { ui_defs: ['ui/a.json'] } })
+    for (const path of ['own/frame', 'mine', 'bubble/left']) p.writeBitmap(`textures/ui/${path}.png`, createBitmap(4, 4))
+    expect(all(p).filter((f) => /picture/.test(f.message)).map((f) => [f.level, f.message, f.hint])).toEqual([
+      ['error', 'There is no picture "textures/ui/own/frme"', 'Did you mean "textures/ui/own/frame"?'], ['info', 'The pack has no picture "textures/ui/other"', 'Fine if it is one of the game'], ['info', 'The pack has no picture "textures/ui/bubble/right"', 'Fine if it is one of the game'],
+    ])
+  })
   it('has nothing to say about our own packs', () => {
     const p = createPack('T', '')
     for (const l of ['grid', 'list', 'shop', 'question'] as const) addMenu(p, l)
