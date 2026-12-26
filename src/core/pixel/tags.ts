@@ -1,5 +1,6 @@
 import type { Pack } from '../pack/pack.ts'
 import { alpha, createBitmap, cut, fromHsv, paste, parseHex, toHsv, type Bitmap } from './image.ts'
+import { letterTop } from '../ui/font.ts'
 import { PAGES, sheetPath, usedFields } from './glyphs.ts'
 import { textBitmap } from './letters.ts'
 import { encodePng } from './png.ts'
@@ -45,7 +46,8 @@ export function addTag(pack: Pack, tag: Bitmap): string | null {
     const at = there ? usedFields(there).indexOf(false) : 0
     if (at < 0) continue
     const sheet = there ? cut(there, { x: 0, y: 0, w: there.width, h: there.height }) : createBitmap(WIDEST * 16, WIDEST * 16)
-    paste(sheet, tag, (at % 16) * WIDEST, Math.floor(at / 16) * WIDEST)
+    // the plate begins one row above its letters, so these stand on the line of the text beside them
+    paste(sheet, tag, (at % 16) * WIDEST, Math.floor(at / 16) * WIDEST + letterTop(WIDEST) - 1)
     pack.editTexts('Add tag', [[path, encodePng(sheet)]])
     return String.fromCharCode((page << 8) | at)
   }

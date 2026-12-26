@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { createPack } from '../src/core/pack/create.ts'
 import { alpha, toHex } from '../src/core/pixel/image.ts'
 import { addTag, tagBitmap, WIDEST, type Tag } from '../src/core/pixel/tags.ts'
+import { letterTop } from '../src/core/ui/font.ts'
 
 const RED: Tag = { text: 'Owner', fill: '#c8102e', end: null, ink: '#ffffff', capitals: true }
 
@@ -20,6 +21,9 @@ test('tags fill one sheet, and leave the sheets of others alone', () => {
   const chars = [1, 2, 3].map(() => addTag(p, tagBitmap(RED)!))
   expect(chars).toEqual(['\ue300', '\ue301', '\ue302'])
   expect(p.bitmap('font/glyph_E3.png')!.width).toBe(1024)
+  // the game puts the middle of a field on the middle of the line. In a photo of the game the first row of a 64 field is 28 pixels above the letters
+  const sheet = p.bitmap('font/glyph_E3.png')!, rows = Array.from({ length: WIDEST }, (_, y) => y).filter((y) => alpha(sheet.px[y * sheet.width + 5]!))
+  expect([letterTop(64), rows[0], rows.at(-1)]).toEqual([28, 27, 35])
   p.undo()
   expect(addTag(p, tagBitmap(RED)!)).toBe('\ue302')
 })

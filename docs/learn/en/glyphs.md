@@ -19,6 +19,7 @@ A sheet has 256 characters and is called `font/glyph_E2.png`, `glyph_E3.png` and
 
 ## Good to know
 
+- The game puts the middle of the field on the middle of the line. Draw a small picture in the middle of a big field, not at its top. The lines in the pixel editor show where the letters stand
 - White pixels take the color of the text. For a picture in its own colors, put `§r` or `§f` in front of it
 - Players without the pack see an empty box
 - One icon as the title of the scoreboard makes a logo
