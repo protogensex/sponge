@@ -10,6 +10,8 @@ New in the wiki, both with code for all eight kinds of server and an explanation
 - **Examples for your server**: a shop that sells, settings that stay, a travel menu
 - **Code for the server** in the editor leads there
 
+Sponge as a program, for Windows, macOS and Linux: [how it is built and released](docs/desktop.md). Pack folders open there on every system.
+
 The wiki is easier to use:
 
 - One field above a code box chooses the server, in place of eight tabs in two rows
@@ -20,7 +22,19 @@ The wiki is easier to use:
 As in the game:
 
 - Headings have the letters of the game, in menus with `MinecraftTen` and in the titles and headers of data-driven forms. J, Q, X, Z, 4 to 9 and signs are still ours, until we have seen them
+- Code for the Script API says which game version it needs
 - Data-driven forms: the ring of a switch that is off, and the colors of a locked text field
+
+Mistakes that are found now, because the game passes over them without a word:
+
+- A box and its contents that measure each other, so that both stay empty
+- Items and players from layer 100 on, bindings that ask each other in a circle, and a chest title that is compared directly
+- Pictures that need more memory than small devices have, paths that are too long, light and metal without `pbr` in the manifest
+
+Menus:
+
+- **Same width** and **Same height** for several elements
+- An element cannot get the name of a gap in an auto layout any more, which made it disappear
 
 ## 1.8.1 (2026-12-27)
 

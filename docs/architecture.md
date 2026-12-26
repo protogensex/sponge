@@ -34,6 +34,7 @@ React and Vite for the page, plain TypeScript for everything else, no state libr
       live.ts         menus to play with
     tools/          video.ts and readme-art.ts make the videos and pictures of the landing page and the README
     bridge/         small local server for folders and deploying
+    desktop/        the program for Windows, macOS and Linux, see desktop.md. Its other half is src/storage/desktop.ts
     tests/          Vitest for core and bridge, tests/browser for Playwright
 
 ## From files to a picture

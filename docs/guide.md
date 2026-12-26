@@ -18,7 +18,7 @@ To put it online, build once with `npm run build` and serve the folder `dist/` f
 | Way | Where changes go | Browser |
 |---|---|---|
 | Open .mcpack or .zip | Into this browser. Export the pack when you are done | All |
-| Open pack folder | Straight into the folder | Chrome, Edge. Brave after switching on `brave://flags/#file-system-access-api` |
+| Open pack folder | Straight into the folder | Chrome, Edge, and the [program](desktop.md). Brave after switching on `brave://flags/#file-system-access-api` |
 | Bridge | Straight into the folder, and to your server | All |
 
 Unsaved work survives a closed tab in all three. A pack opens where you left it, with the same tabs, zoom and selection. In Settings, Storage, Sponge can also save by itself a moment after each change.
