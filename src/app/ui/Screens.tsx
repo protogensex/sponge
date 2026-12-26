@@ -25,9 +25,9 @@ export function Screens({ path, scene, onClose }: { path: string; scene: Scene; 
 function One({ device, path, scene, onPick }: { device: (typeof DEVICES)[number]; path: string; scene: Scene; onPick: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null), { version } = useWorkspace(), all = screenFor(device, scene, path), safe = viewing.use().safe ? all.safe : null, v = { ...all, safe }
   const { screen, items } = useMemo((): { screen: Screen; items: Item[] } => {
-    const screen = openScreen(ws.library, v.root, { width: v.width, height: v.height, inset: safe?.inset, sample: v.sample })
+    const screen = openScreen(ws.library, v.root, { width: v.width, height: v.height, inset: all.safe?.inset, sample: v.sample })
     return { screen, items: screen.root ? drawList(screen.root, screen.layout) : [] }
-  }, [version, scene, path, !safe])
+  }, [version, scene, path])
   // texts and pictures that reach over the edge. What is bigger than the whole screen is meant to cover it
   const cut = items.filter(({ box: b }) => b.w > 0 && b.h > 0 && b.w <= v.width && b.h <= v.height && !b.clip && (b.x < -1 || b.y < -1 || b.x + b.w > v.width + 1 || b.y + b.h > v.height + 1)).length
   const under = safe && covered(safe, mine(ws.pack!, items))

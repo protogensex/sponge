@@ -100,7 +100,7 @@ export function UiEditor({ path, onExport }: { path: string; onExport: () => voi
   const scene = w.currentScene, device = DEVICES.find((d) => d[0] === o.device) ?? DEVICES[0]
   const view = useMemo((): View => {
     const all = screenFor(device, scene, path)
-    return { ...all, safe: o.safe ? all.safe : null, play, state, outlines: o.outlines, backdrop: o.backdrop }
+    return { ...all, inset: all.safe?.inset, safe: o.safe ? all.safe : null, play, state, outlines: o.outlines, backdrop: o.backdrop }
   }, [scene, device, play, state, o.outlines, o.safe, o.backdrop, path])
 
   useEffect(() => {

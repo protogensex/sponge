@@ -29,6 +29,8 @@ export interface View {
   /** Behaves like in the game instead of editing. */
   play: boolean
   outlines: boolean
+  /** How far the game moves everything in from the edges. It does so whether {@link safe} is shown or not. */
+  inset: Safe['inset'] | undefined
   /** What the game keeps for itself, if it is to be seen. */
   safe: Safe | null
   backdrop: 'world' | 'dark' | 'light' | 'none'
@@ -198,8 +200,8 @@ export class Stage {
   /** What the screen was built from. */
   private basis: unknown[] = []
   private basisNow(): unknown[] {
-    const { root, sample, width, height, safe, play, state } = this.view
-    return [ws.library, ws.pack?.text('texts/en_US.lang'), ws.gameWords, root, sample, width, height, safe?.inset, play, state, state === 'default' ? '' : ws.selected.at(-1)]
+    const { root, sample, width, height, inset, play, state } = this.view
+    return [ws.library, ws.pack?.text('texts/en_US.lang'), ws.gameWords, root, sample, width, height, inset?.[0], inset?.[1], play, state, state === 'default' ? '' : ws.selected.at(-1)]
   }
   /** Something in the workspace has changed. A click changes nothing that the screen is built from, and building is most of the work. */
   refresh(): void {
@@ -246,7 +248,7 @@ export class Stage {
 
   private options() {
     const pack = ws.pack!, lang = pack.text('texts/en_US.lang')
-    return { width: this.view.width, height: this.view.height, inset: this.view.safe?.inset, sample: this.view.sample, scroll: this.scroll, chosen: this.toggles, translate: (key: string) => (lang && key ? langLine(lang, key) : undefined) ?? ws.gameWords.get(key) }
+    return { width: this.view.width, height: this.view.height, inset: this.view.inset, sample: this.view.sample, scroll: this.scroll, chosen: this.toggles, translate: (key: string) => (lang && key ? langLine(lang, key) : undefined) ?? ws.gameWords.get(key) }
   }
 
   /** The screen as it will be after a change, before it is drawn. */

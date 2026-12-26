@@ -859,9 +859,9 @@ test('safe areas show what the game keeps for itself, and what lies under its bu
   await page.locator('.bar').getByRole('button', { name: 'Add', exact: true }).click()
   await page.locator('.library').getByRole('button', { name: 'Add quest tracker', exact: true }).last().click()
   await view('Screen size', 'Tablet, 2360 x 1640')
-  await expect.poll(() => at('quest1')).toEqual([6, 165])
+  // the game moves everything in on such a device, so it stands there with and without the drawing over it
+  await expect.poll(() => at('quest1')).toEqual([21, 165])
   await view('Safe areas')
-  // the game moves everything in on such a device
   await expect.poll(() => at('quest1')).toEqual([21, 165])
   await view('Screen size', 'All screen sizes')
   await expect(page.locator('.device').getByText('Something lies under')).toHaveCount(0)
