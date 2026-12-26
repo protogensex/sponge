@@ -2166,4 +2166,6 @@ export const TH: Record<string, string> = {
   'Continue here': 'ทำต่อที่นี่',
   'Something went wrong': 'เกิดข้อผิดพลาด',
   'There is no picture "{0}"': 'ไม่มีรูป "{0}"',
+  'Numbers and names in it are your examples.': 'ตัวเลขและชื่อในโค้ดคือตัวอย่างของคุณ',
+  'Put in real ones': 'ใส่ค่าจริง',
 }

@@ -6,6 +6,7 @@ import { askCode, ENGINES, formCode, serverCode, type Engine } from '../../core/
 import { flowCode, needsFlow, reached, withValues } from '../../core/templates/flow.ts'
 import { Button, Choice, Dialog, useVoice } from '../kit.tsx'
 import { general } from '../prefs.ts'
+import { learnUrl } from '../wiki/learn.ts'
 import { ws } from '../workspace.ts'
 import { answersOf, BOSS_COLORS, type Scene } from './scenes.ts'
 
@@ -27,7 +28,7 @@ export function ServerCode({ scene, onClose }: { scene: Scene; onClose: () => vo
   const { language } = general.use(), { tell, attempt } = useVoice(), code = codeOf(scene, language), more = scene.kind === 'form' || scene.kind === 'confirm' ? reached(ws.scenes, scene).length - 1 : 0
   return (
     <Dialog title={tr('Code for the server')} className="wide" onClose={onClose}>
-      <p>{scene.kind === 'hud' || scene.kind === 'toast' ? tr('Shows “{0}” as in the preview.', scene.name) : tr('Opens “{0}” as in the preview.', scene.name)}{more > 0 && ` ${tr('Its buttons lead to {0} more.', more)}`}</p>
+      <p>{scene.kind === 'hud' || scene.kind === 'toast' ? tr('Shows “{0}” as in the preview.', scene.name) : tr('Opens “{0}” as in the preview.', scene.name)}{more > 0 && ` ${tr('Its buttons lead to {0} more.', more)}`} {tr('Numbers and names in it are your examples.')} <a href={learnUrl('real-values')} target="_blank" rel="noreferrer">{tr('Put in real ones')}</a></p>
       <Choice label={tr('Server software')} value={language} options={ENGINES} onChange={(l) => general.set({ language: l })} />
       <pre className="log scroll">{code}</pre>
       <div className="ends"><Button onClick={onClose}>{tr('Close')}</Button><Button main icon="copy" onClick={() => void attempt(async () => (await navigator.clipboard.writeText(code), tell(tr('Code copied'))))}>{tr('Copy code')}</Button></div>
