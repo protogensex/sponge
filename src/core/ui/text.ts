@@ -1,4 +1,4 @@
-import { FONT_HEIGHT, letter, LINE_HEIGHT, LINES, smoothWidth, TEN, tenWidth, type Kind } from './font.ts'
+import { FONT_HEIGHT, letter, LINE_HEIGHT, LINES, smoothWidth, TEN, TEN_GAP, TEN_SPACE, tenLetter, type Kind } from './font.ts'
 
 /** Colors of the "§" codes in Bedrock. */
 export const CODES: Record<string, string> = {
@@ -34,9 +34,9 @@ function advanceOf(char: string, bold: boolean, kind: Kind): number {
   if (isGlyph(char)) return (outside.glyph(char)?.w ?? 8) + 1
   if (kind === 'smooth') return smoothWidth(char) ?? outside.width(char)
   if (kind === 'ten') {
-    if (char === ' ') return 3 * TEN
-    const w = tenWidth(char.toUpperCase())
-    if (w) return (w + 1.5) * TEN
+    if (char === ' ') return TEN_SPACE * TEN
+    const l = tenLetter(char)
+    if (l) return (l.width + TEN_GAP) * TEN
   }
   return (letter(char)?.width ?? outside.width(char)) + (bold ? 2 : 1)
 }

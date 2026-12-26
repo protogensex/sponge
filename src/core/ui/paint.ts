@@ -1,6 +1,6 @@
 import type { Json } from '../json.ts'
 import type { Builder, El } from './build.ts'
-import { FONT_HEIGHT, FONT_TOP, letter, LETTERS, letterTop, LINES, SMOOTH_SIZE, TEN, tenWidth, type Kind } from './font.ts'
+import { FONT_HEIGHT, FONT_TOP, letter, LETTERS, letterTop, LINES, SMOOTH_SIZE, TEN, tenLetter, type Kind } from './font.ts'
 import { kindOfLetters, type Box, type Layout } from './layout.ts'
 import { isGlyph, outside, type Glyph } from './text.ts'
 import { drawSkin } from './skin.ts'
@@ -281,38 +281,47 @@ export class Painter {
       let x = box.x + (align === 'left' ? 0 : align === 'right' ? box.w - line.width * scale : (box.w - line.width * scale) / 2)
       for (const g of line.glyphs) {
         const color = g.color ?? css(base)
-        if (p.shadow === true) this.letter(pen, g.char, x + scale, y + scale, scale, shade(color), g, kind)
+        // under headings it always lies one and a half pixels off, measured in both sizes
+        const off = kind === 'ten' ? 1.5 : scale
+        if (p.shadow === true) this.letter(pen, g.char, x + off, y + off, scale, shade(color), g, kind)
         this.letter(pen, g.char, x, y, scale, color, g, kind)
         x += g.advance * scale
       }
     })
   }
 
+  private readonly headings = new Map<string, Path2D>()
   private letter(pen: Pen, char: string, x: number, y: number, scale: number, color: string, { bold, italic, advance }: Glyph, kind: Kind): void {
     if (char === ' ') return
     if (isGlyph(char)) {
       const code = char.charCodeAt(0), t = this.pictures.texture(sheetOf(char)), g = outside.glyph(char)
       if (!t || !g) return
       const cell = t.width / 16
-      pen.drawImage(t.image, (code & 15) * cell + g.x, ((code >> 4) & 15) * cell, g.w, cell, x, y - letterTop(cell) * scale, g.w * scale, cell * scale)
+      pen.drawImage(t.image, (code & 15) * cell + g.x, ((code >> 4) & 15) * cell, g.w, cell, x, (kind === 'smooth' ? y - FONT_HEIGHT * scale + scale : y) - letterTop(cell) * scale, g.w * scale, cell * scale)
       return
     }
-    const wide = kind === 'ten' ? tenWidth(char.toUpperCase()) : null, c = wide ? char.toUpperCase() : char, l = kind === 'smooth' ? null : letter(c)
+    const heading = kind === 'ten' ? tenLetter(char) : null, l = kind === 'smooth' || heading ? null : letter(char)
     pen.save()
     if (italic) pen.transform(1, 0, -0.2, 1, 0.2 * (y + 7 * scale), 0)
     if (l) {
-      const at = (PLACE.get(c) ?? 0) * CELL, s = this.sheet(color), tall = FONT_TOP + FONT_HEIGHT
+      const at = (PLACE.get(char) ?? 0) * CELL, s = this.sheet(color), tall = FONT_TOP + FONT_HEIGHT
       pen.imageSmoothingEnabled = false
-      // ponytail: our pixel letters, stretched to the size of the heading letters. Draw a set of our own if they should look alike too
-      const kx = wide ? ((wide * TEN) / (l.width + 1)) * scale : scale, ky = wide ? ((10 * TEN) / 7) * scale : scale
-      for (const more of bold || wide ? [0, kx] : [0]) pen.drawImage(s, at, 0, l.width, tall, x + more, y - FONT_TOP * ky, l.width * kx, tall * ky)
+      for (const more of bold ? [0, scale] : [0]) pen.drawImage(s, at, 0, l.width, tall, x + more, y - FONT_TOP * scale, l.width * scale, tall * scale)
+    } else if (heading) {
+      // a letter does not begin right at the edge of its place
+      pen.translate(x + 0.4 * TEN * scale, y)
+      pen.scale(TEN * scale, TEN * scale)
+      pen.fillStyle = color
+      let path = this.headings.get(heading.path)
+      if (!path) this.headings.set(heading.path, (path = new Path2D(heading.path)))
+      pen.fill(path)
     } else {
       pen.translate(x, kind === 'smooth' ? y : y + 7 * scale)
       pen.scale(scale, scale)
       pen.font = kind === 'smooth' ? SMOOTH : FALLBACK
       pen.fillStyle = color
       // as wide as in the game, also where that font is not installed
-      pen.fillText(c, 0, 0, kind === 'smooth' ? advance : undefined)
+      pen.fillText(char, 0, 0, kind === 'smooth' ? advance : undefined)
     }
     pen.restore()
   }

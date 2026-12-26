@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { tr } from '../../core/i18n.ts'
 import { holds, isInput, said, type DataForm, type FormButton, type FormRow, type State } from '../../core/forms/form.ts'
 import { fillIn } from '../../core/templates/flow.ts'
+import { TEN_GAP, tenLetter } from '../../core/ui/font.ts'
 import { CODES } from '../../core/ui/text.ts'
 import { Thumb } from '../ui/TexturePicker.tsx'
 import { ws } from '../workspace.ts'
@@ -106,7 +107,7 @@ export function FormView({ form, state, onState, play, chosen, onChoose, onOrder
   const X = still ? 'span' : 'button'
   return (
     <Still value={still}><div className="dd-form" style={{ '--u': `${scale}px`, borderImageSource: `url(${panel()})` } as CSSProperties} role="group" aria-label={put(form.title).replace(/§./g, '') || tr('Data-driven form')} onPointerDown={(e) => take(e, -1)} aria-selected={!play && chosen === -1}>
-      <div className="dd-title"><Colored text={put(form.title)} /></div>
+      <div className="dd-title"><Colored text={put(form.title)} heading /></div>
       {!message && <X className="dd-x" {...(still ? {} : { type: 'button', 'aria-label': tr('Close'), tabIndex: play ? 0 : -1 })} onClick={() => play && onClose()}>x</X>}
       <div className="dd-scroll"><div className="dd-rows" ref={rows} data-sorting={lift !== null || undefined}>
         {message ? <div className="dd-label"><Colored text={put(form.text)} /></div> : form.rows.map(row)}
@@ -143,7 +144,7 @@ function Row({ r, put, state, onState, onPress, off }: { r: FormRow; put: (t: st
     )
   }
   switch (r.kind) {
-    case 'header': return <div className="dd-header"><Colored text={put(r.text)} /></div>
+    case 'header': return <div className="dd-header"><Colored text={put(r.text)} heading /></div>
     case 'label': return <div className="dd-label"><Colored text={put(r.text)} /></div>
     case 'spacer': return <div className="dd-spacer" />
     case 'divider': return <div className="dd-divider" />
@@ -243,13 +244,31 @@ function Picture({ r, tip, onPress }: { r: FormRow; tip: string | undefined; onP
 }
 
 /** § codes only give colors here. Bold and slanted letters do not exist in these forms. */
-function Colored({ text }: { text: string }) {
+function Colored({ text, heading = false }: { text: string; heading?: boolean }) {
   let color: string | undefined
   return text.split(/(§.)/).map((part, i) => {
     const code = /^§(.)$/.exec(part)?.[1]
     if (code) return void (color = code === 'r' ? undefined : (CODES[code] ?? color))
-    return part && <span key={i} style={{ color }}>{part}</span>
+    return part && <span key={i} style={{ color }}>{heading ? part.split(/(\s+)/).map((word, k) => (word.trim() ? <Heading key={k} word={word} /> : word)) : part}</span>
   })
+}
+
+/** A word in the heading letters of the game. What these do not have, such as Thai, stays text. */
+function Heading({ word }: { word: string }) {
+  const parts: { from: string; letters: { x: number; path: string }[] | null; w: number }[] = []
+  for (const c of word) {
+    const l = tenLetter(c), last = parts.at(-1), at = last && !last.letters === !l ? last : (parts.push({ from: '', letters: l && [], w: 0 }), parts.at(-1)!)
+    at.from += c
+    if (!l) continue
+    // a letter does not begin right at the edge of its place
+    at.letters!.push({ x: at.w + 0.35, path: l.path })
+    at.w += l.width + TEN_GAP
+  }
+  return (
+    <span className="dd-heading">{parts.map((p, i) => (p.letters ? (
+      <span key={i} className="dd-word-ten"><span className="sr">{p.from}</span><svg aria-hidden viewBox={`0 0 ${p.w} 10`} preserveAspectRatio="none" style={{ '--w': p.w } as CSSProperties}>{p.letters.map((l, k) => <path key={k} d={l.path} transform={`translate(${l.x})`} />)}</svg></span>
+    ) : p.from))}</span>
+  )
 }
 
 /** The frame with its corners, as one small picture that is stretched between them. */

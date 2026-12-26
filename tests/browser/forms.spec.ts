@@ -32,6 +32,18 @@ test('a data-driven form changes while it is open, and its buttons lead on', asy
   expect(await page.evaluate(() => window.ws.pack.unsaved.size)).toBe(0)
 })
 
+test('titles and headers have the letters of the game, and what these lack stays text', async ({ page }) => {
+  await page.evaluate(() => window.ws.pack.editText('forms/settings.json', 'x', JSON.stringify({ kind: 'custom', title: 'My §eshop ร้าน', close: true, rows: [{ kind: 'header', text: 'Two words' }, { kind: 'label', text: 'Label' }] })))
+  const title = page.locator('.dd-form .dd-title')
+  await expect(title.locator('svg')).toHaveCount(2)
+  await expect(title).toHaveText('My shop ร้าน')
+  await expect(page.locator('.dd-form .dd-header svg')).toHaveCount(2)
+  // 8.45 of the 180 that the form is wide, and 1.85 below the row
+  const at = await page.evaluate(() => { const box = (s: string) => document.querySelector(s)!.getBoundingClientRect(), u = box('.dd-form').width / 180; return [box('.dd-title svg').height / u, (box('.dd-title svg').y - box('.dd-form').y) / u] })
+  expect(at[0]).toBeCloseTo(8.45, 1)
+  expect(at[1]).toBeCloseTo(9.85, 1)
+})
+
 test('rows are added, changed, sorted and undone, and the code follows', async ({ page }) => {
   const rows = page.locator('.dd-row'), kinds = async () => (await form(page, 'settings')).rows.map((r: Any) => r.kind)
   await rows.nth(2).click()

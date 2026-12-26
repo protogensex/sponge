@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { LETTERS, letter } from '../src/core/ui/font.ts'
+import { LETTERS, letter, tenLetter } from '../src/core/ui/font.ts'
+import { HEADING_LETTERS } from '../src/core/ui/data/headingLetters.ts'
 import { createPack } from '../src/core/pack/create.ts'
 import { Library } from '../src/core/ui/library.ts'
 import { builtinLibrary, findEl, openScreen, packSources } from '../src/core/ui/screen.ts'
@@ -40,4 +41,13 @@ it('knows how big the other kinds of letters are', () => {
   ] } })]])
   const s = openScreen(new Library(packSources(pack), builtinLibrary()), 'a.x', { width: 400, height: 200, sample: { values: {}, collections: {} } as never })
   expect(['normal', 'smooth', 'two', 'large', 'ten'].map((n) => { const b = s.layout.boxes.get(findEl(s.root, n)!)!; return [b.w, b.h] })).toEqual([[131, 10], [102, 13.375], [102, 26.75], [203, 26.75], [125, 12]])
+})
+
+it('has a heading letter for everything on a keyboard that titles need, ten rows high', () => {
+  for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:;!?-+/()%&\'') expect(tenLetter(c), c).not.toBeNull()
+  expect([tenLetter('a'), tenLetter('ก'), tenLetter(' ')]).toEqual([tenLetter('A'), null, null])
+  for (const [c, { width, path }] of HEADING_LETTERS) {
+    const rects = [...path.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g)].map((m) => m.slice(1).map(Number) as [number, number, number, number])
+    expect([Math.min(...rects.map(([x]) => x)), Math.max(...rects.map(([x, , w]) => x + w)), Math.max(...rects.map(([, y, , h]) => y + h)) <= 10], c).toEqual([0, width, true])
+  }
 })
