@@ -22,6 +22,8 @@ export function checkFiles(pack: Pack): Finding[] {
   for (const file of paths) {
     const lower = file.toLowerCase()
     if (/(^|\/)(thumbs\.db|\.ds_store|desktop\.ini)$/.test(lower)) say('warning', file, [], tr('This file does not belong into a pack'), tr('Your system made it. Delete it'))
+    if (file.length > 255) say('error', file, [], tr('The path is too long: {0} characters, 255 are allowed', file.length))
+    else if (file.split('/').length > 9) say('warning', file, [], tr('More than 8 folders deep'), tr('Mojang’s own check refuses it'))
     if (file.includes('$')) say('error', file, [], tr('A path must not contain "$"'))
     else if (/^textures\/.*[ A-Z].*\.(png|tga|jpg)$/.test(file)) say('info', file, [], tr('Capital letters or spaces are in the path'), tr('Use small letters and _, some devices tell them apart'))
     const wanted = PLACES.find((p) => p !== file && p.split('/').pop()!.replace(/s?\.json$/, '') === lower.split('/').pop()!.replace(/s?\.json$/, '') && /^(textures?|sounds?|texts?)\//.test(lower) && lower.split('/').length === 2)
@@ -37,6 +39,7 @@ export function checkFiles(pack: Pack): Finding[] {
   textures(pack, paths, say)
   sounds(pack, say)
   pictures(pack, paths, say)
+  memory(pack, paths, say)
   return out
 }
 /** A place is a path in JSON, or a part of the text in other files. */
@@ -85,6 +88,8 @@ function manifest(pack: Pack, say: Say): void {
   if (format === 3 && !(isObject(m.metadata) && Array.isArray(m.metadata.authors) && m.metadata.authors.length)) say('error', file, isObject(m.metadata) ? ['metadata'] : [], tr('"format_version" 3 needs "authors" in "metadata"'), undefined, adding(file, ['metadata', ...(isObject(m.metadata) ? ['authors'] : [])], isObject(m.metadata) ? [''] : { authors: [''] }))
   if (format !== 3 && m.settings !== undefined) say('warning', file, ['settings'], tr('The game only reads "settings" with "format_version" 3'))
   if (header.pack_scope !== undefined && !['global', 'world', 'any'].includes(String(header.pack_scope))) say('error', file, ['header', 'pack_scope'], tr('"pack_scope" is global, world or any'), undefined, setting(file, ['header', 'pack_scope'], 'any'))
+  const lit = pack.paths().find((p) => /\.texture_set\.json$/.test(p))
+  if (lit && !(Array.isArray(m.capabilities) && m.capabilities.includes('pbr'))) say('warning', file, [], tr('Without "pbr" in "capabilities" the game ignores {0}', lit), undefined, adding(file, ['capabilities'], [...(Array.isArray(m.capabilities) ? m.capabilities : []), 'pbr']))
   if (Array.isArray(m.subpacks)) {
     const seen = new Set<string>()
     m.subpacks.forEach((x, i) => {
@@ -94,6 +99,15 @@ function manifest(pack: Pack, say: Say): void {
       if (!pack.paths().some((p) => p.startsWith(`subpacks/${x.folder_name as string}/`))) say('warning', file, ['subpacks', i, 'folder_name'], tr('There is no folder subpacks/{0}', x.folder_name))
     })
   }
+}
+
+/** What Mojang allows for all pictures together: every pixel counts four bytes. The smallest devices have room for 300 MB. */
+const ROOM = 300 * 1024 * 1024
+function memory(pack: Pack, paths: readonly string[], say: Say): void {
+  const all = paths.filter((p) => /^textures\/.*\.png$/i.test(p)).map((p) => { const s = sizeOf(pack.bytes(p)); return { p, bytes: s ? s.w * s.h * 4 : 0 } }), sum = all.reduce((n, a) => n + a.bytes, 0)
+  if (sum <= ROOM) return
+  const big = all.sort((a, b) => b.bytes - a.bytes)[0]!
+  say('warning', big.p, [], tr('All pictures together need {0} MB, small devices have 300', Math.round(sum / 1024 / 1024)), tr('This is the biggest one: {0} MB', Math.round(big.bytes / 1024 / 1024)))
 }
 
 function languages(pack: Pack, paths: readonly string[], say: Say): void {

@@ -81,6 +81,7 @@ export function checkPack(pack: Pack, library: Library, isVanilla: IsVanilla, va
     } } })
     if (!isObject(parsed.value) || file.endsWith('_ui_defs.json') || file.endsWith('_global_variables.json')) continue
     const vanilla = isVanilla(file)
+    if (file === 'ui/data_driven_container_screen.json') out.push({ level: 'warning', message: tr('Mojang may change this screen in any update'), hint: tr('They ask packs to leave it alone'), file, path: [] })
     if (GONE.has(file)) out.push({ level: 'warning', message: tr('The game does not show this screen any more'), hint: tr('It has a new one there that packs cannot change'), file, path: [] })
     if (!vanilla && !listed.has(file)) out.push({ level: 'error', message: tr('The game never loads this file'), file, path: [], fix: listing(file) })
     if (!vanilla && typeof parsed.value.namespace !== 'string') out.push({ level: 'error', message: tr('The file has no "namespace"'), file, path: [], fix: setting(file, ['namespace'], file.split('/').pop()!.replace(/\W.*$/, ''), false, tr('Add {0}', '"namespace"')) })
@@ -203,6 +204,9 @@ class Checker {
       if (typeof v === 'string' && v.startsWith('@')) this.moves(v, at, type)
       this.property(k, v, at, props, type, parentType)
     }
+    if (whole) this.measured(body, props, path)
+    if (type === 'custom' && /^(inventory_item|live_player)_renderer$/.test(String(props.renderer)) && this.layers(path) >= 95) this.say('warning', tr('Items and players are not drawn from layer 100 on'), [...path, 'layer'], tr('The layers of everything around it are added up'))
+    if (Array.isArray(body.bindings)) this.circles(body.bindings, [...path, 'bindings'])
     if (top) this.origin(base, name, path)
     if (top && name.includes('/')) this.inside(name, path)
     if (body.visible === false && body.bindings === undefined && body.ignored === undefined && !this.vanillaFile) this.say('info', tr('Hidden ones cost time, "ignored" ones do not'), [...path, 'visible'], undefined, {
@@ -220,6 +224,40 @@ class Checker {
     if (type === 'edit_box' && props.max_length === undefined && whole) this.say('warning', tr('Nothing can be typed without "max_length"'), path, undefined, this.add([...path, 'max_length'], 100))
     if (Array.isArray(body.controls)) this.children(body.controls, [...path, 'controls'], type)
     if (body.modifications !== undefined) this.modifications(name, body.modifications, [...path, 'modifications'])
+  }
+
+  /** A box that asks its children how big they are, while all of them ask the box. Both get nothing. */
+  private measured(body: JsonObject, props: JsonObject, path: Path): void {
+    if (this.vanillaFile || !Array.isArray(props.size) || !Array.isArray(props.controls) || !props.controls.length || body.size === undefined) return
+    for (const axis of [0, 1]) {
+      if (!/%c(?!m)/.test(String(props.size[axis]))) continue
+      const asks = (c: Json): boolean => {
+        const [key = '', one] = isObject(c) ? Object.entries(c)[0] ?? [] : []
+        // what comes from somewhere else, or knows its size by itself, is left alone
+        if (!isObject(one) || splitKey(key).base !== null || !['panel', 'image', 'button', 'input_panel'].includes(String(one.type))) return false
+        const size = one.size === undefined ? '100%' : Array.isArray(one.size) ? one.size[axis] : null
+        return typeof size === 'string' && /%/.test(size) && !/%c|%x|%y|%sm/.test(size)
+      }
+      if (props.controls.every(asks)) return this.say('warning', tr('The box and what is in it measure each other, so it stays empty'), [...path, 'size'], tr('Give one of them a size in pixels'))
+    }
+  }
+
+  /** All layers from the top of the file down to an element. */
+  private layers(path: Path): number {
+    let v: Json | undefined = this.pack.json(this.file), sum = 0
+    for (const step of path) {
+      v = Array.isArray(v) ? v[step as number] : isObject(v) ? v[step] : undefined
+      if (isObject(v) && typeof v.layer === 'number') sum += v.layer
+    }
+    return sum
+  }
+
+  /** Bindings of one element that calculate a value from each other never come to an end. */
+  private circles(list: Json[], path: Path): void {
+    const views = list.map((b) => (isObject(b) && b.binding_type === 'view' && b.source_control_name === undefined && typeof b.target_property_name === 'string' ? { to: b.target_property_name, from: new Set(String(b.source_property_name ?? '').match(/#[\w]+/g) ?? []) } : null))
+    const reaches = (from: string, to: string, seen: Set<string>): boolean => from === to || (!seen.has(from) && (seen.add(from), views.some((v) => v?.to === from && [...v.from].some((f) => reaches(f, to, seen)))))
+    const at = views.findIndex((v) => v && [...v.from].some((f) => f !== v.to && reaches(f, v.to, new Set())))
+    if (at >= 0) this.say('error', tr('These bindings ask each other in a circle'), [...path, at], tr('The game stops at the first round'))
   }
 
   /** A picture with so few pixels that a bar made of it would be seen to jump. */
@@ -414,6 +452,8 @@ class Checker {
     // tried by others: the game stops answering
     if (typeof v === 'string' && /'[^']*'\s*\/|\/\s*'[^']*'/.test(v)) this.say('error', tr('A text cannot be divided. This can freeze the game'), at)
     if (typeof v !== 'string' || !v.trimStart().startsWith('(')) return
+    // seen in the game: the comparison is made before the title is there
+    if (/\$container_title\s*=|=\s*\$container_title/.test(v)) this.say('error', tr('"$container_title" cannot be compared directly, this is never true'), at, tr('Put it into a variable of your own first, such as "$t": "$container_title"'))
     try {
       parseExpr(v)
     } catch (e) {

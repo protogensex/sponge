@@ -118,6 +118,39 @@ describe('other files', () => {
   })
 })
 
+describe('what would be lost in the game without a word', () => {
+  const said = (p: Pack, words: RegExp) => all(p).filter((f) => words.test(f.message)).map((f) => [f.level, f.path.join('/')])
+  it('a list as high as its rows, with rows as high as the list', () => {
+    const list = (...rows: object[]) => ui({ x: { type: 'stack_panel', size: ['100%', '100%c'], controls: rows.map((r, i) => ({ [`r${i}`]: r })) } })
+    const row = (size?: unknown) => ({ type: 'panel', ...(size ? { size } : {}) })
+    expect(said(list(row(['100%', '100%']), row()), /measure each other/)).toEqual([['warning', 'x/size']])
+    // one that knows its size is enough, and a text does
+    expect(said(list(row(['100%', '100%']), row(['100%', 20])), /measure each other/)).toEqual([])
+    expect(said(list({ type: 'label', text: 'A' }), /measure each other/)).toEqual([])
+    expect(said(ui({ x: { type: 'panel', size: ['100%c', 20], controls: [{ a: row(['50%', 20]) }] } }), /measure each other/)).toEqual([['warning', 'x/size']])
+  })
+  it('items and players that lie too far in front', () => {
+    const item = { type: 'custom', renderer: 'inventory_item_renderer', size: [16, 16], layer: 40 }, at = (layer: number) => ui({ x: { type: 'panel', layer, controls: [{ y: { type: 'panel', layer: 30, controls: [{ item }] } }] } })
+    expect([said(at(20), /layer 100/), said(at(30), /layer 100/)]).toEqual([[], [['warning', 'x/controls/0/y/controls/0/item/layer']]])
+  })
+  it('a title of a chest that is compared directly, and bindings that ask each other', () => {
+    expect(said(ui({ x: { type: 'panel', visible: "($container_title = 'Loot')" }, y: { type: 'panel', $t: '$container_title', visible: "($t = 'Loot')" } }), /container_title/)).toEqual([['error', 'x/visible']])
+    const view = (source: string, target: string) => ({ binding_type: 'view', source_property_name: source, target_property_name: target })
+    expect(said(ui({ x: { type: 'panel', bindings: [view('(not #a)', '#b'), view('(not #b)', '#a')] }, y: { type: 'panel', bindings: [view('(#visible)', '#enabled'), view('(#a + 1)', '#visible')] } }), /each other/)).toEqual([['error', 'x/bindings/0']])
+  })
+  it('files that the game leaves out', () => {
+    const p = pack({ [`textures/${'a/'.repeat(9)}b.json`]: {}, [`texts/${'x'.repeat(260)}.txt`]: 'x', 'ui/data_driven_container_screen.json': { namespace: 'data_driven_container' } })
+    expect([said(p, /folders deep/).length, said(p, /too long/).map(([l]) => l), said(p, /may change/).map(([l]) => l)]).toEqual([1, ['error'], ['warning']])
+  })
+  it('lights and metal without their entry in the manifest', () => {
+    const p = pack({ 'textures/blocks/a.texture_set.json': { format_version: '1.16.100', 'minecraft:texture_set': { color: 'a' } } })
+    p.writeBitmap('textures/blocks/a.png', createBitmap(4, 4))
+    expect(said(p, /"pbr"/)).toEqual([['warning', '']])
+    p.editText('manifest.json', 'x', JSON.stringify({ ...(p.json('manifest.json') as object), capabilities: ['pbr'] }))
+    expect(said(p, /"pbr"/)).toEqual([])
+  })
+})
+
 describe('movements', () => {
   const step = (more: object = {}) => ({ anim_type: 'alpha', from: 0, to: 1, duration: 1, ...more }), said = (p: Pack) => all(p).filter((f) => f.level !== 'info').map((f) => f.message)
   it('that the game would not show as they look here', () => {
