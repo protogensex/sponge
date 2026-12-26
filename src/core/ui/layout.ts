@@ -2,7 +2,8 @@ import type { Json } from '../json.ts'
 import { asValue, gridSize, type Builder, type El, type Sample } from './build.ts'
 import { str } from './expr.ts'
 import { parseLength, usesChildren, type Length } from './size.ts'
-import { layoutText, LINE_HEIGHT, textSize, type Line } from './text.ts'
+import { LINES, type Kind } from './font.ts'
+import { layoutText, textSize, type Line } from './text.ts'
 
 export interface Box {
   x: number
@@ -46,7 +47,7 @@ const FONT_SCALE: Record<string, number> = { small: 0.5, normal: 1, large: 2, ex
 
 /** Its own number. The game ignores anything but a whole one. */
 export const layerOf = (el: El): number => { const v = asValue(el.props.layer); return Number.isInteger(v) ? Number(v) : 0 }
-export const isTen = (el: El): boolean => /^minecraftten/i.test(String(el.props.font_type ?? ''))
+export const kindOfLetters = (el: El): Kind => { const f = String(el.props.font_type ?? ''); return /^minecraftten/i.test(f) ? 'ten' : f === 'smooth' ? 'smooth' : 'normal' }
 
 /** Works out where every element of a built screen is. One instance per run, because sizes are remembered. */
 export class Layout {
@@ -151,8 +152,9 @@ export class Layout {
     const room = parent[axis] ?? 0
     if (el.type === 'label') {
       const width = axis === X ? room || Infinity : this.length(el, 'size', X)?.special === 'default' || !this.length(el, 'size', X) ? (parent[X] ?? 0) || Infinity : this.measure(el, X, parent)
-      const scale = this.fontScale(el), size = textSize(this.lines(el, width / scale), Number(el.props.line_padding) || 0)
-      return (axis === X ? size.w : size.h) * scale
+      const scale = this.fontScale(el), kind = kindOfLetters(el), size = textSize(this.lines(el, width / scale), Number(el.props.line_padding) || 0, kind)
+      // letters without whole widths: the game makes the box a whole number wide
+      return axis === Y ? size.h * scale : kind === 'normal' ? size.w * scale : Math.ceil(size.w * scale)
     }
     if (el.type === 'stack_panel' && axis === stackAxis(el)) return this.childSizes(el, axis, parent).reduce((a, b) => a + b, 0)
     if (el.type === 'grid') return this.gridNatural(el, axis, parent)
@@ -208,7 +210,7 @@ export class Layout {
   }
 
   lines(el: El, most: number): Line[] {
-    return layoutText(this.text(el), most, { ten: isTen(el) })
+    return layoutText(this.text(el), most, kindOfLetters(el))
   }
 
   // ---- places ----
@@ -238,7 +240,7 @@ export class Layout {
       box.fontScale = this.fontScale(el)
       box.text = this.text(el)
       box.lines = this.lines(el, (w + 0.01) / box.fontScale)
-      const room = Math.max(1, Math.floor((h / box.fontScale + 0.01) / LINE_HEIGHT))
+      const room = Math.max(1, Math.floor((h / box.fontScale + 0.01) / LINES[kindOfLetters(el)].height))
       if (h > 0 && box.lines.length > room) box.lines = shorten(box.lines.slice(0, room))
     }
     this.boxes.set(el, box)

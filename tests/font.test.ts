@@ -1,5 +1,8 @@
 import { expect, it } from 'vitest'
 import { LETTERS, letter } from '../src/core/ui/font.ts'
+import { createPack } from '../src/core/pack/create.ts'
+import { Library } from '../src/core/ui/library.ts'
+import { builtinLibrary, findEl, openScreen, packSources } from '../src/core/ui/screen.ts'
 import { layoutText } from '../src/core/ui/text.ts'
 
 const write = (text: string): string[] => Array.from({ length: 8 }, (_, y) => [...text].map((c) => { const l = letter(c)!; return Array.from({ length: l.width + 1 }, (_, x) => ((l.rows[y]! >> x) & 1 ? '#' : '.')).join('') }).join('').slice(0, -1))
@@ -18,7 +21,7 @@ it('writes as the game does', () => {
       ".................####...............................................",
     ]
   `)
-  expect([layoutText('Daily rewards', Infinity, { ten: false })[0]!.width, layoutText('27/28 Message that slides in', Infinity, { ten: false })[0]!.width]).toEqual([69, 145])
+  expect([layoutText('Daily rewards', Infinity)[0]!.width, layoutText('27/28 Message that slides in', Infinity)[0]!.width]).toEqual([69, 145])
 })
 
 it('knows the letters of a keyboard and those with accents', () => {
@@ -26,4 +29,15 @@ it('knows the letters of a keyboard and those with accents', () => {
   expect(letter('É')!.top.some(Boolean)).toBe(true)
   expect([letter('E')!.top, letter('ก')]).toEqual([[0, 0, 0], null])
   expect(new Set(LETTERS).size).toBe(LETTERS.length)
+})
+
+it('knows how big the other kinds of letters are', () => {
+  // frames around the same words in a photo of the game, 4 pixels of the screen for one of the menu
+  const words = 'Sponge makes menus 0123', label = (more: object) => ({ type: 'label', text: words, ...more })
+  const pack = createPack('T', '')
+  pack.editTexts('x', [['ui/a.json', JSON.stringify({ namespace: 'a', x: { type: 'panel', size: [400, 200], controls: [
+    { normal: label({}) }, { smooth: label({ font_type: 'smooth' }) }, { two: label({ font_type: 'smooth', text: `${words}\n${words}` }) }, { large: label({ font_type: 'smooth', font_size: 'large' }) }, { ten: label({ font_type: 'MinecraftTen' }) },
+  ] } })]])
+  const s = openScreen(new Library(packSources(pack), builtinLibrary()), 'a.x', { width: 400, height: 200, sample: { values: {}, collections: {} } as never })
+  expect(['normal', 'smooth', 'two', 'large', 'ten'].map((n) => { const b = s.layout.boxes.get(findEl(s.root, n)!)!; return [b.w, b.h] })).toEqual([[131, 10], [102, 13.375], [102, 26.75], [203, 26.75], [125, 12]])
 })

@@ -8,7 +8,7 @@ import { colorsOf, PALETTES, readPalette, shades, writeHex, type Palette } from 
 import { decodePng, encodePng } from '../../core/pixel/png.ts'
 import { adjust, dropShadow, flipX, flipY, grayscale, invert, outline, replaceColor, rotate, rotate90, scale2x, scaleTo, toPalette, wrap } from '../../core/pixel/transform.ts'
 import { isObject } from '../../core/ui/library.ts'
-import { LINE_HEIGHT } from '../../core/ui/font.ts'
+import { LINE_HEIGHT, letterTop } from '../../core/ui/font.ts'
 import { sliceOf } from '../../core/ui/paint.ts'
 import { inSheet, isAlphabet, pageOf, usedFields } from '../../core/pixel/glyphs.ts'
 import { download } from '../App.tsx'
@@ -17,7 +17,7 @@ import { NewGlyphs } from './Glyphs.tsx'
 import { Button, Choice, Dialog, Edge, Icon, MenuList, Pop, Text, Tool, useVoice, type MenuItem } from '../kit.tsx'
 import { drawing, viewing } from '../prefs.ts'
 import { useWorkspace, ws } from '../workspace.ts'
-import { hasPattern, inkIn, lettering, letterTop, PixelStage, readPicture, stamp, type PixelOptions, type ToolName } from './stage.ts'
+import { hasPattern, inkIn, lettering, PixelStage, readPicture, stamp, type PixelOptions, type ToolName } from './stage.ts'
 
 /** How many pixels a brush or the bucket leaves out. */
 const PATTERNS = [[1, tr('Off')], [0.75, tr('Dither 75%')], [0.5, tr('Dither 50%')], [0.25, tr('Dither 25%')]] as const

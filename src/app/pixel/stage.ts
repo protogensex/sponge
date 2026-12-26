@@ -5,13 +5,11 @@ import type { PixelDoc } from '../../core/pixel/doc.ts'
 import { brush, dithered, ellipse, lasso, line, pixelPerfect, rectangle, similar, type Point } from '../../core/pixel/shapes.ts'
 import { usedFields } from '../../core/pixel/glyphs.ts'
 import { textBitmap } from '../../core/pixel/letters.ts'
-import { FONT_HEIGHT, LINE_HEIGHT } from '../../core/ui/font.ts'
+import { FONT_HEIGHT, letterTop } from '../../core/ui/font.ts'
 import { onPinch } from '../pinch.ts'
 
 export type ToolName = 'pencil' | 'eraser' | 'fill' | 'line' | 'rect' | 'ellipse' | 'pick' | 'select' | 'lasso' | 'wand' | 'move' | 'shade' | 'text' | 'hand'
 
-/** Where the letters of the game stand beside a glyph, in pixels from the top of its field. One pixel of the sheet is one of the game's. */
-export const letterTop = (cell: number): number => (cell - LINE_HEIGHT) / 2 + 1
 /** The first and last column with something in it, because the game leaves the empty ones out. An empty field counts as full. */
 export function inkIn(b: Bitmap): { x: number; w: number } {
   let from = b.width, to = -1

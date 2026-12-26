@@ -1,8 +1,8 @@
 import type { Json } from '../json.ts'
 import type { Builder, El } from './build.ts'
-import { FONT_HEIGHT, FONT_TOP, letter, LETTERS, LINE_HEIGHT } from './font.ts'
-import { isTen, type Box, type Layout } from './layout.ts'
-import { isGlyph, outside } from './text.ts'
+import { FONT_HEIGHT, FONT_TOP, letter, LETTERS, letterTop, LINES, SMOOTH_SIZE, TEN, tenWidth, type Kind } from './font.ts'
+import { kindOfLetters, type Box, type Layout } from './layout.ts'
+import { isGlyph, outside, type Glyph } from './text.ts'
 import { drawSkin } from './skin.ts'
 
 export type Surface = HTMLCanvasElement | OffscreenCanvas
@@ -67,7 +67,7 @@ export function newSurface(width: number, height: number): Surface {
 }
 const penOf = (s: Surface): Pen => s.getContext('2d', { willReadFrequently: false }) as Pen
 
-const FALLBACK = '600 8px "Atkinson Hyperlegible Next Variable", sans-serif'
+const FALLBACK = '600 8px "Atkinson Hyperlegible Next Variable", sans-serif', SMOOTH = `400 ${SMOOTH_SIZE}px "Noto Sans", "Atkinson Hyperlegible Next Variable", sans-serif`
 
 type Color = readonly [number, number, number]
 const WHITE: Color = [1, 1, 1]
@@ -271,46 +271,48 @@ export class Painter {
   }
 
   private label(pen: Pen, el: El, box: Box, builder: Builder): void {
-    const p = el.props, scale = box.fontScale ?? 1, ten = isTen(el), bound = builder.value(el, '#color')
-    const base = colorOf(typeof bound === 'string' ? bound : el.enabled ? p.color : (p.locked_color ?? p.color)), step = (LINE_HEIGHT + (Number(p.line_padding) || 0)) * scale
+    const p = el.props, scale = box.fontScale ?? 1, kind = kindOfLetters(el), { height, top } = LINES[kind], bound = builder.value(el, '#color')
+    const base = colorOf(typeof bound === 'string' ? bound : el.enabled ? p.color : (p.locked_color ?? p.color)), step = (height + (Number(p.line_padding) || 0)) * scale
     const align = String(p.text_alignment ?? 'left')
     const lines = box.lines ?? []
     lines.forEach((line, i) => {
       // the first row of pixels stays empty, also above big letters. Measured in the game
-      const y = box.y + i * step + 1
+      const y = box.y + i * step + 1 + top * scale
       let x = box.x + (align === 'left' ? 0 : align === 'right' ? box.w - line.width * scale : (box.w - line.width * scale) / 2)
       for (const g of line.glyphs) {
         const color = g.color ?? css(base)
-        if (p.shadow === true) this.letter(pen, g.char, x + scale, y + scale, scale, shade(color), g.bold, g.italic, ten)
-        this.letter(pen, g.char, x, y, scale, color, g.bold, g.italic, ten)
+        if (p.shadow === true) this.letter(pen, g.char, x + scale, y + scale, scale, shade(color), g, kind)
+        this.letter(pen, g.char, x, y, scale, color, g, kind)
         x += g.advance * scale
       }
     })
   }
 
-  private letter(pen: Pen, char: string, x: number, y: number, scale: number, color: string, bold: boolean, italic: boolean, ten: boolean): void {
+  private letter(pen: Pen, char: string, x: number, y: number, scale: number, color: string, { bold, italic, advance }: Glyph, kind: Kind): void {
     if (char === ' ') return
     if (isGlyph(char)) {
       const code = char.charCodeAt(0), t = this.pictures.texture(sheetOf(char)), g = outside.glyph(char)
       if (!t || !g) return
       const cell = t.width / 16
-      // one pixel of the picture is one pixel of the screen, in the middle of the line
-      pen.drawImage(t.image, (code & 15) * cell + g.x, ((code >> 4) & 15) * cell, g.w, cell, x, y + (LINE_HEIGHT * scale - cell * scale) / 2 - scale - 1, g.w * scale, cell * scale)
+      pen.drawImage(t.image, (code & 15) * cell + g.x, ((code >> 4) & 15) * cell, g.w, cell, x, y - letterTop(cell) * scale, g.w * scale, cell * scale)
       return
     }
-    const c = ten ? char.toUpperCase() : char, l = letter(c)
+    const wide = kind === 'ten' ? tenWidth(char.toUpperCase()) : null, c = wide ? char.toUpperCase() : char, l = kind === 'smooth' ? null : letter(c)
     pen.save()
     if (italic) pen.transform(1, 0, -0.2, 1, 0.2 * (y + 7 * scale), 0)
     if (l) {
       const at = (PLACE.get(c) ?? 0) * CELL, s = this.sheet(color), tall = FONT_TOP + FONT_HEIGHT
       pen.imageSmoothingEnabled = false
-      for (const more of bold || ten ? [0, scale] : [0]) pen.drawImage(s, at, 0, l.width, tall, x + more, y - FONT_TOP * scale, l.width * scale, tall * scale)
+      // ponytail: our pixel letters, stretched to the size of the heading letters. Draw a set of our own if they should look alike too
+      const kx = wide ? ((wide * TEN) / (l.width + 1)) * scale : scale, ky = wide ? ((10 * TEN) / 7) * scale : scale
+      for (const more of bold || wide ? [0, kx] : [0]) pen.drawImage(s, at, 0, l.width, tall, x + more, y - FONT_TOP * ky, l.width * kx, tall * ky)
     } else {
-      pen.translate(x, y + 7 * scale)
+      pen.translate(x, kind === 'smooth' ? y : y + 7 * scale)
       pen.scale(scale, scale)
-      pen.font = FALLBACK
+      pen.font = kind === 'smooth' ? SMOOTH : FALLBACK
       pen.fillStyle = color
-      pen.fillText(c, 0, 0)
+      // as wide as in the game, also where that font is not installed
+      pen.fillText(c, 0, 0, kind === 'smooth' ? advance : undefined)
     }
     pen.restore()
   }

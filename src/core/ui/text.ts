@@ -1,4 +1,4 @@
-import { FONT_HEIGHT, letter, LINE_HEIGHT } from './font.ts'
+import { FONT_HEIGHT, letter, LINE_HEIGHT, LINES, smoothWidth, TEN, tenWidth, type Kind } from './font.ts'
 
 /** Colors of the "§" codes in Bedrock. */
 export const CODES: Record<string, string> = {
@@ -22,11 +22,6 @@ export interface Line {
   width: number
 }
 
-export interface TextStyle {
-  /** "MinecraftTen" is wide, bold and only has capitals. */
-  ten: boolean
-}
-
 /** What only the drawing side can know: widths of letters our font does not have, and pictures from glyph sheets. */
 export const outside = {
   width: (_: string): number => 5,
@@ -35,15 +30,19 @@ export const outside = {
 }
 
 export const isGlyph = (c: string): boolean => c >= '\ue000' && c <= '\uf8ff'
-function advanceOf(char: string, bold: boolean, style: TextStyle): number {
+function advanceOf(char: string, bold: boolean, kind: Kind): number {
   if (isGlyph(char)) return (outside.glyph(char)?.w ?? 8) + 1
-  if (style.ten) char = char.toUpperCase()
-  const step = (letter(char)?.width ?? outside.width(char)) + 1
-  return step + (bold ? 1 : 0) + (style.ten && char !== ' ' ? 1 : 0)
+  if (kind === 'smooth') return smoothWidth(char) ?? outside.width(char)
+  if (kind === 'ten') {
+    if (char === ' ') return 3 * TEN
+    const w = tenWidth(char.toUpperCase())
+    if (w) return (w + 1.5) * TEN
+  }
+  return (letter(char)?.width ?? outside.width(char)) + (bold ? 2 : 1)
 }
 
 /** Breaks text into lines that fit into {@link most} font pixels. Codes such as "§a" color the letters and take no room. */
-export function layoutText(text: string, most: number, style: TextStyle): Line[] {
+export function layoutText(text: string, most: number, kind: Kind = 'normal'): Line[] {
   const lines: Line[] = []
   let color: string | null = null, bold = false, italic = false
   let word: Glyph[] = [], line: Glyph[] = []
@@ -84,7 +83,7 @@ export function layoutText(text: string, most: number, style: TextStyle): Line[]
       endLine()
       continue
     }
-    const g: Glyph = { char: c, color, bold, italic, advance: advanceOf(c, bold, style) }
+    const g: Glyph = { char: c, color, bold, italic, advance: advanceOf(c, bold, kind) }
     if (c === ' ') {
       endWord()
       if (lineWidth || !lines.length) {
@@ -101,9 +100,9 @@ export function layoutText(text: string, most: number, style: TextStyle): Line[]
   return lines
 }
 
-export const textSize = (lines: Line[], linePadding = 0): { w: number; h: number } => ({
+export const textSize = (lines: Line[], linePadding = 0, kind: Kind = 'normal'): { w: number; h: number } => ({
   w: lines.reduce((n, l) => Math.max(n, l.width), 0),
-  h: lines.length * LINE_HEIGHT + (lines.length - 1) * linePadding,
+  h: lines.length * LINES[kind].height + (lines.length - 1) * linePadding,
 })
 
 export { FONT_HEIGHT, LINE_HEIGHT }
