@@ -1,6 +1,9 @@
 import { layoutOf, placesOf, progressOf } from './menus.ts'
 
 /** The code that opens a menu, for every server software. Written so that it can be pasted and then filled with life. */
+/** Before it, forms had no headings and other arguments. */
+export const NEEDS = '// Needs @minecraft/server-ui 2.0.0 or newer in the manifest, game 1.21.90'
+
 export interface FormSample {
   /** A question with exactly two buttons, which is another kind of form. */
   kind?: 'confirm'
@@ -65,7 +68,7 @@ const WRITERS = {
     '}',
   ],
   js: (m: Menu) => [
-    '// Script API. Use ActionFormData: the newer CustomForm is not drawn with JSON UI',
+    '// Script API. Use ActionFormData: the newer CustomForm is not drawn with JSON UI', NEEDS,
     "import { ActionFormData } from '@minecraft/server-ui'",
     '',
     'export async function openMenu(player) {',
@@ -265,7 +268,7 @@ const FORMS: Record<keyof typeof WRITERS, (title: string, rows: Row[]) => string
   js: (title, rows) => {
     const make = (r: Row): string => ({ label: `label(${js(r.text)})`, header: `header(${js(r.text)})`, divider: 'divider()', toggle: `toggle(${js(r.text)}, { defaultValue: ${r.on} })`, slider: `slider(${js(r.text)}, ${r.from}, ${r.to}, { defaultValue: ${r.start} })`, step_slider: `dropdown(${js(r.text)}, [${listOf(r, js)}], { defaultValueIndex: ${r.start} }) // there is no slider with steps here`, dropdown: `dropdown(${js(r.text)}, [${listOf(r, js)}], { defaultValueIndex: ${r.start} })`, input: `textField(${js(r.text)}, ${js(r.hint)})` })[r.kind]
     return [
-      '// Script API. Use ModalFormData: the newer CustomForm is not drawn with JSON UI',
+      '// Script API. Use ModalFormData: the newer CustomForm is not drawn with JSON UI', NEEDS,
       "import { ModalFormData } from '@minecraft/server-ui'",
       '',
       'export async function openForm(player) {',
@@ -441,7 +444,7 @@ const ASKS: Record<keyof typeof WRITERS, (title: string, text: string, yes: stri
     '}',
   ],
   js: (title, text, yes, no) => [
-    '// Script API. Use MessageFormData: the newer MessageBox is not drawn with JSON UI',
+    '// Script API. Use MessageFormData: the newer MessageBox is not drawn with JSON UI', NEEDS,
     "import { MessageFormData } from '@minecraft/server-ui'",
     '',
     'export async function ask(player) {',

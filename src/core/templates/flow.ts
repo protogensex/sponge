@@ -1,6 +1,6 @@
 import { cardText, FIELDS, STATES, WIDTHS, type Card } from './cards.ts'
 import { placesOf } from './menus.ts'
-import { formCode, js, php, q, type Between, type Engine, type Input } from './servers.ts'
+import { NEEDS, formCode, js, php, q, type Between, type Engine, type Input } from './servers.ts'
 
 /** A button as people write it: with values in its text, a condition, or once for every entry of a list. */
 export interface FlowButton {
@@ -176,7 +176,7 @@ const LANGS: Record<Engine, Lang> = {
   js: script({
     begin: 'export function', say: (t) => `() => player.sendMessage(${t})`,
     head: (u) => [
-      '// Script API. Use these forms: the newer CustomForm and MessageBox are not drawn with JSON UI',
+      '// Script API. Use these forms: the newer CustomForm and MessageBox are not drawn with JSON UI', NEEDS,
       `import { ${[...some(u.menu, 'ActionFormData'), ...some(u.ask, 'MessageFormData')].join(', ')} } from '@minecraft/server-ui'`,
       ...some(u.menu, '', '/** A menu that remembers what each of its buttons does. */', 'class Menu {', '  actions = []', '', '  constructor(title, text, places) {', '    this.form = new ActionFormData().title(title).body(text)', '    this.places = places', '  }', '',
         '  button(text, picture, action) {', '    if (this.places && this.actions.length === this.places) return // no room', '    if (picture) this.form.button(text, picture)', '    else this.form.button(text)', '    this.actions.push(action)', '  }',
