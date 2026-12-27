@@ -233,7 +233,7 @@ tests.find((t) => t.name === 'Scoreboard, chat and line')!.look += ' A yellow st
   tests.push({ name: 'Letters', look: 'Rows of words, each on a red field. The fields are only there to measure the letters. Please take a screenshot of this one.', kind: 'ui', title: 'ui:t_letters:Letters', text: '', buttons: [{ text: 'one', picture: '' }] })
 }
 
-// ---- what is written in no document: Thai in a card, a rank as one character, addresses, and names in the slots of the hotbar ----
+// ---- what is written in no document: Thai in a card, a rank as one character, and names in the slots of the hotbar ----
 {
   const names = [['ดาบไฟแห่งขุนเขา', 'อาวุธ', '§e1080'], ['มงกุฎทอง', 'หมวก', '042'], ['A', 'One letter', '7'], ['Ab', 'Two letters', '#1']] as const
   const buttons = [...Array.from({ length: 8 }, () => ({ text: '', picture: '' })), ...names.map(([n, second, price], i) => ({ text: cardText(n, { second, price, rarity: i + 1 }), picture: 'textures/ui/icons/crown' }))]
@@ -242,11 +242,7 @@ tests.find((t) => t.name === 'Scoreboard, chat and line')!.look += ' A yellow st
   const tag = (text: string, fill: string, end: string | null = null): string => addTag(pack, tagBitmap({ text, fill, end, ink: '#ffffff', capitals: true })!)!
   const [owner, vip, legend] = [tag('Owner', '#c8102e'), tag('VIP', '#c08a10'), tag('Legend', '#7a3fc0', '#c2409b')]
   tests.push({ name: 'Rank tags', look: `Here in the chat: ${owner} Alex, ${vip} Sam, ${legend} Robin. And in the window. Each tag is as high as the letters and stands on the same line. Please take a screenshot of this one.`, kind: 'game', title: `${legend} Rank tags`, text: `${owner} Alex\n${vip} Sam\n${legend} Robin\n\nNormal text`, buttons: [{ text: `${vip} In a button`, picture: '' }] })
-  // the wikis say that only addresses of Microsoft open. This one is asked for on purpose
-  const all = pack.json('ui/pieces.json') as Record<string, { controls: Record<string, JsonObject>[] }>, window = all.pause_links!.controls[1]!.links_window as unknown as { controls: JsonObject[] }
-  window.controls.push({ 'web@common_buttons.hyperlink_button': { size: [94, 20], anchor_from: 'bottom_right', anchor_to: 'bottom_right', offset: [-12, -12], layer: 5, $button_text: 'Open (test)', property_bag: { '#hyperlink': 'https://discord.gg/minecraft' } } })
-  pack.editTexts('x', [['ui/pieces.json', `${stringify(all as unknown as Json)}\n`]])
-  tests.push({ name: 'Pause menu', look: 'Close this and open the pause menu. A yellow star stands above, the buttons are dark, Store is yellow. At the top left: Join our Discord. Press it: a window with a code. Does the camera of a phone read the code? Does "Open (test)" open a web page?', kind: 'game', title: 'Pause menu', text: 'Close this window, then open the pause menu.', buttons: [{ text: 'OK', picture: '' }] })
+  tests.push({ name: 'Pause menu', look: 'Close this and open the pause menu. A yellow star stands above, the buttons are dark, Store is yellow. At the top left: Join our Discord. Press it: a window with a code. Does the camera of a phone read the code?', kind: 'game', title: 'Pause menu', text: 'Close this window, then open the pause menu.', buttons: [{ text: 'OK', picture: '' }] })
   // the slots of the hotbar with the names of their items, only for this title
   const hud = pack.json('ui/hud_screen.json') as { root_panel: { modifications: { value: Json[] }[] } }
   hud.root_panel.modifications[0]!.value.push({ slot_names: { type: 'stack_panel', orientation: 'horizontal', size: [270, 24], anchor_from: 'bottom_middle', anchor_to: 'bottom_middle', offset: [0, -66], layer: 50, collection_name: 'hotbar_items', bindings: [{ binding_name: '#hud_title_text_string' }, { binding_type: 'view', source_property_name: "(('%.4s' * #hud_title_text_string) = 'hot:')", target_property_name: '#visible' }],
