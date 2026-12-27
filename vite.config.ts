@@ -106,5 +106,7 @@ export default defineConfig(({ mode }) => ({
     license: { fileName: 'licenses.md' },
     chunkSizeWarningLimit: 700,
   },
+  // Rust makes thousands of files there, more than a system lets one program watch
+  server: { watch: { ignored: ['**/desktop/**', '**/.session/**'] } },
   test: { include: ['tests/**/*.test.ts'] },
 }))
