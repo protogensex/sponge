@@ -189,6 +189,14 @@ it('files without any effect, and what freezes the game', () => {
   expect(said(ui({ x: { type: 'panel', bindings: [{ binding_type: 'view', source_property_name: "('a' + (#b / 2))", target_property_name: '#a' }] } }))).not.toContainEqual(expect.stringMatching(/freeze/))
 })
 
+it('a % in a text that the game may translate', () => {
+  const said = (more: object) => all(ui({ x: { type: 'label', ...more } })).filter((f) => f.level !== 'info')
+  const [one] = said({ text: '50% off' })
+  expect(one!.message).toMatch(/leaves out this %/)
+  expect(one!.fix).toBeTruthy()
+  for (const fine of [{ text: '50% off', localize: false }, { text: 'Press %gui.done' }, { text: "('50%' + #a)" }, { text: '#a' }]) expect(said(fine).map((f) => f.message).join(), JSON.stringify(fine)).not.toMatch(/leaves out/)
+})
+
 it('says nothing about what the menus of the game do themselves', () => {
   const said = (el: object) => all(pack({ 'ui/menu.json': { namespace: 'menu', a: { type: 'panel', controls: [el] } }, 'ui/_ui_defs.json': { ui_defs: ['ui/menu.json'] } })).filter((f) => f.level !== 'info').map((f) => f.message)
   expect(said({ 'spacer_9.5': { type: 'panel', size: [1, 9.5] } })).toEqual([])

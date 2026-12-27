@@ -138,6 +138,9 @@ export class Stage {
     watch.observe(host)
     const picture = () => this.redraw()
     ws.onPicture.add(picture)
+    // letters that come a moment later than the menu
+    document.fonts.addEventListener('loadingdone', picture)
+    this.stops.push(() => document.fonts.removeEventListener('loadingdone', picture))
     const on = <K extends keyof HTMLElementEventMap>(name: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => {
       host.addEventListener(name, f, o)
       this.stops.push(() => host.removeEventListener(name, f, o))

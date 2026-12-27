@@ -3,7 +3,7 @@ import { asValue, gridSize, type Builder, type El, type Sample } from './build.t
 import { str } from './expr.ts'
 import { parseLength, usesChildren, type Length } from './size.ts'
 import { LINES, type Kind } from './font.ts'
-import { layoutText, textSize, type Line } from './text.ts'
+import { layoutText, textSize, translated, type Line } from './text.ts'
 
 export interface Box {
   x: number
@@ -195,7 +195,7 @@ export class Layout {
     let text = raw
     if (raw.startsWith('#')) text = str(this.valueAbove(el, raw))
     else if (raw.startsWith('(') && /[#']/.test(raw)) text = str(this.builder.value(el, raw) ?? raw)
-    text = (el.props.localize === false ? undefined : this.o.translate?.(text)) ?? text
+    if (el.props.localize !== false) text = translated(text, (key) => this.o.translate?.(key))
     this.texts.set(el, text)
     return text
   }

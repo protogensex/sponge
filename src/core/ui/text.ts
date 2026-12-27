@@ -44,6 +44,12 @@ function advanceOf(char: string, bold: boolean, kind: Kind): number {
   return (letter(char)?.width ?? outside.width(char)) + (bold ? 2 : 1)
 }
 
+/**
+ * What the game makes of a text that it may translate: a key becomes its text, also behind a "%" in the middle of others. A "%" that stands
+ * for nothing is left out.
+ */
+export const translated = (text: string, find: (key: string) => string | undefined): string => find(text) ?? text.replace(/%([\w.]*)/g, (_, key: string) => (key && find(key)) || key)
+
 /** Breaks text into lines that fit into {@link most} font pixels. Codes such as "§a" color the letters and take no room. */
 export function layoutText(text: string, most: number, kind: Kind = 'normal'): Line[] {
   const lines: Line[] = []
@@ -99,7 +105,8 @@ export function layoutText(text: string, most: number, kind: Kind = 'normal'): L
     }
   }
   endWord()
-  if (line.length || !lines.length || text.endsWith('\n')) endLine()
+  // a line break at the very end begins no line
+  if (line.length || !lines.length) endLine()
   return lines
 }
 

@@ -297,7 +297,8 @@ export class Painter {
       const code = char.charCodeAt(0), t = this.pictures.texture(sheetOf(char)), g = outside.glyph(char)
       if (!t || !g) return
       const cell = t.width / 16
-      pen.drawImage(t.image, (code & 15) * cell + g.x, ((code >> 4) & 15) * cell, g.w, cell, x, (kind === 'smooth' ? y - FONT_HEIGHT * scale + scale : y) - letterTop(cell) * scale, g.w * scale, cell * scale)
+      // the free pixel beside it is on its left, other than with letters. Measured in photos of the game
+      pen.drawImage(t.image, (code & 15) * cell + g.x, ((code >> 4) & 15) * cell, g.w, cell, x + scale, (kind === 'smooth' ? y - FONT_HEIGHT * scale + scale : y) - letterTop(cell) * scale, g.w * scale, cell * scale)
       return
     }
     const heading = kind === 'ten' ? tenLetter(char) : null, l = kind === 'smooth' || heading ? null : letter(char)

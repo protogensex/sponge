@@ -18,6 +18,12 @@
   src: url('./fonts/game.otf') format('opentype');
   font-display: swap;
 }
+/* The smooth letters of menus */
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('/node_modules/@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
 /* For data-driven forms: the same letters with the steps and the narrow j that they have there (made by tools/form-font.py), and Thai without loops */
 @font-face {
   font-family: 'Form letters';

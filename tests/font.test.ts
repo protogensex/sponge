@@ -4,7 +4,7 @@ import { HEADING_LETTERS } from '../src/core/ui/data/headingLetters.ts'
 import { createPack } from '../src/core/pack/create.ts'
 import { Library } from '../src/core/ui/library.ts'
 import { builtinLibrary, findEl, openScreen, packSources } from '../src/core/ui/screen.ts'
-import { layoutText } from '../src/core/ui/text.ts'
+import { layoutText, translated } from '../src/core/ui/text.ts'
 
 const write = (text: string): string[] => Array.from({ length: 8 }, (_, y) => [...text].map((c) => { const l = letter(c)!; return Array.from({ length: l.width + 1 }, (_, x) => ((l.rows[y]! >> x) & 1 ? '#' : '.')).join('') }).join('').slice(0, -1))
 
@@ -51,4 +51,11 @@ it('has a heading letter for everything on a keyboard that titles need, ten rows
     // only the tail of the Q reaches over the next letter
     expect([Math.min(...rects.map(([x]) => x)), Math.max(...rects.map(([x, , w]) => x + w)) - (c === 'Q' ? 8 - width : 0), Math.max(...rects.map(([, y, , h]) => y + h)) <= (',;'.includes(c) ? 12 : 10)], c).toEqual([0, width, true])
   }
+})
+
+it('texts as in photos of the game: a last line break begins no line, and a lone % is left out', () => {
+  const lines = (t: string) => layoutText(t, 200).map((l) => l.glyphs.map((g) => g.char).join(''))
+  expect([lines('a\n\nb\n\n'), lines('a\n'), lines('\n'), lines('')]).toEqual([['a', '', 'b', ''], ['a'], [''], ['']])
+  const find = (k: string) => ({ 'gui.done': 'Done', whole: '100%' })[k]
+  expect(['.A,A+A%A', '50% off', '%gui.done, %gui.none', 'whole', 'plain'].map((t) => translated(t, find))).toEqual(['.A,A+AA', '50 off', 'Done, gui.none', '100%', 'plain'])
 })

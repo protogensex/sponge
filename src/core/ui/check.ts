@@ -334,6 +334,8 @@ class Checker {
       const [, before = '', name = '', after = ''] = /^([^$]*)(\$\w+)(.*)$/s.exec(v) ?? []
       return this.say('warning', tr('Variables only work alone or in an expression'), at, undefined, after || before.includes("'") ? undefined : this.set(at, `('${before}' + ${name})`))
     }
+    // a % before a name with a dot is meant: the game puts the text of that key there
+    if (k === 'text' && typeof v === 'string' && !/^[(#]/.test(v) && props.localize !== false && /%(?!\w+\.\w)/.test(v)) return this.say('warning', tr('The game leaves out this %'), at, tr('It is the sign for a translation'), this.add([...at.slice(0, -1), 'localize'], false))
     switch (k) {
       case 'size':
       case 'min_size':

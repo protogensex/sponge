@@ -527,7 +527,7 @@ function Line({ doc, parts, name }: { doc: PixelDoc; parts: (string | number)[];
       else if (p.has) {
         const picture = new OffscreenCanvas(size, size)
         picture.getContext('2d')!.putImageData(new ImageData(bytesOf(p.b!), size, size), 0, 0)
-        pen.drawImage(picture, p.ink!.x, 0, p.ink!.w, size, x, line - letterTop(size), p.ink!.w, size)
+        pen.drawImage(picture, p.ink!.x, 0, p.ink!.w, size, x + 1, line - letterTop(size), p.ink!.w, size)
       } else pen.strokeRect(x + 0.5, line - letterTop(size) + 0.5, size - 1, size - 1)
       x += p.w
     }

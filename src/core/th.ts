@@ -2191,4 +2191,6 @@ export const TH: Record<string, string> = {
   'Same size': 'ขนาดเท่ากัน',
   'Not saved: {0}': 'บันทึกไม่ได้: {0}',
   'in Sponge': 'ใน Sponge',
+  'The game leaves out this %': 'เกมจะไม่แสดง % ตัวนี้',
+  'It is the sign for a translation': 'เกมใช้เครื่องหมายนี้เรียกคำแปล',
 }

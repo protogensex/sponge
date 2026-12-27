@@ -20,7 +20,7 @@ A language file opens as a table with one column for each language. Missing text
 ## Good to know
 
 - Texts from the server are not translated by the pack. The server sends each player their language itself.
-- `"localize": false` shows a text exactly as it is. Good for what players write.
+- `"localize": false` shows a text exactly as it is. Good for what players write, and needed for a percent sign: without it, `50% off` becomes `50 off`.
 - `%1$s` in a text is a place for a value that the game fills in.
 - The names `pack.name` and `pack.description` translate the name of the pack in the settings.
 - Texts of the game can be changed as well: write the same name with your text.
