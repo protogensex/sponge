@@ -3,7 +3,7 @@ import { tr } from '../../core/i18n.ts'
 import { holds, isInput, said, type DataForm, type FormButton, type FormRow, type State } from '../../core/forms/form.ts'
 import { fillIn } from '../../core/templates/flow.ts'
 import { TEN_GAP, tenLetter } from '../../core/ui/font.ts'
-import { CODES } from '../../core/ui/text.ts'
+import { FORM_CODES } from '../../core/ui/text.ts'
 import { Thumb } from '../ui/TexturePicker.tsx'
 import { ws } from '../workspace.ts'
 
@@ -114,14 +114,14 @@ export function FormView({ form, state, onState, play, chosen, onChoose, onOrder
         {!message && !form.rows.length && <p className="dd-none">{tr('Add the first row above')}</p>}
       </div>{!still && <ScrollBar of={rows} play={play} />}</div>
       {message ? (
-        <div className={form.side ? 'dd-answers dd-flat' : 'dd-answers'}>
-          {!form.side && <div className="dd-divider" />}
-          {form.answers.map((a, i) => (
+        <div className="dd-answers">
+          <div className="dd-divider" />
+          <div className={form.side ? 'dd-flat' : undefined}>{form.answers.map((a, i) => (
             <div key={i} style={{ display: 'contents' }}>
               {i > 0 && !form.side && <div className="dd-divider" />}
               <div className="dd-row" aria-selected={!play && chosen === i} onPointerDown={(e) => { if (!play) e.stopPropagation(), onChoose(i) }}><div inert={!play}><Pressable b={a} put={put} onPress={onPress} /></div></div>
             </div>
-          ))}
+          ))}</div>
         </div>
       ) : form.close && <div className="dd-bottom"><div inert={!play}><Pressable b={{ text: 'Close', to: 'close' }} put={put} onPress={onPress} /></div></div>}
     </div></Still>
@@ -239,16 +239,22 @@ function Picture({ r, tip, onPress }: { r: FormRow; tip: string | undefined; onP
     c.getContext('2d')!.drawImage(t.image, 0, 0)
   })
   if (!t) return <div className="dd-none">{tr('Choose a picture')}</div>
-  const canvas = <canvas ref={ref} className="pixels" style={{ width: `calc(176 * var(--u) * ${r.width && r.width > 0 && r.width <= 1 ? r.width : 1})` }} />
+  const canvas = <canvas ref={ref} className="pixels" style={{ width: `calc(152 * var(--u) * ${r.width && r.width > 0 && r.width <= 1 ? r.width : 1})` }} />
   return <div className="dd-image" title={tip}>{r.to !== undefined ? <button type="button" aria-label={r.picture} onClick={() => onPress(r)}>{canvas}</button> : canvas}</div>
 }
 
 /** § codes only give colors here. Bold and slanted letters do not exist in these forms. */
 function Colored({ text, heading = false }: { text: string; heading?: boolean }) {
-  let color: string | undefined
-  return text.split(/(§.)/).map((part, i) => {
+  let color: string | undefined, blank = true
+  return text.split(/(§.|\n)/).map((part, i) => {
+    if (part === '\n') {
+      const was = blank
+      blank = true
+      return <span key={i} className="dd-break" data-blank={was || undefined} />
+    }
     const code = /^§(.)$/.exec(part)?.[1]
-    if (code) return void (color = code === 'r' ? undefined : (CODES[code] ?? color))
+    if (code) return void (color = code === 'r' ? undefined : (FORM_CODES[code] ?? color))
+    if (part) blank = false
     return part && <span key={i} style={{ color }}>{heading ? part.split(/(\s+)/).map((word, k) => (word.trim() ? <Heading key={k} word={word} /> : word)) : part}</span>
   })
 }
@@ -261,7 +267,7 @@ function Heading({ word }: { word: string }) {
     at.from += c
     if (!l) continue
     // a letter does not begin right at the edge of its place
-    at.letters!.push({ x: at.w + 0.35, path: l.path })
+    at.letters!.push({ x: at.w + 0.58, path: l.path })
     at.w += l.width + TEN_GAP
   }
   return (

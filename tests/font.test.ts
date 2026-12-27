@@ -48,6 +48,7 @@ it('has a heading letter for everything on a keyboard that titles need, ten rows
   expect([tenLetter('a'), tenLetter('ก'), tenLetter(' ')]).toEqual([tenLetter('A'), null, null])
   for (const [c, { width, path }] of HEADING_LETTERS) {
     const rects = [...path.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g)].map((m) => m.slice(1).map(Number) as [number, number, number, number])
-    expect([Math.min(...rects.map(([x]) => x)), Math.max(...rects.map(([x, , w]) => x + w)), Math.max(...rects.map(([, y, , h]) => y + h)) <= 10], c).toEqual([0, width, true])
+    // only the tail of the Q reaches over the next letter
+    expect([Math.min(...rects.map(([x]) => x)), Math.max(...rects.map(([x, , w]) => x + w)) - (c === 'Q' ? 8 - width : 0), Math.max(...rects.map(([, y, , h]) => y + h)) <= (',;'.includes(c) ? 12 : 10)], c).toEqual([0, width, true])
   }
 })

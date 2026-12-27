@@ -6,9 +6,9 @@ Sponge is made by [qwrtsdev](https://github.com/qwrtsdev), and its source code i
 |---|---|---|
 | Pixelarticons | Gerrit Halfmann | MIT |
 | Pixelify Sans | Stefie Justprince | SIL OFL 1.1 |
-| Minecraft Font, the letters in the preview, drawn anew without files of the game | [Idrees Hassan](https://github.com/IdreesInc/Minecraft-Font) | SIL OFL 1.1, [text](../public/licenses/game-font-OFL.txt) |
+| Minecraft Font, the letters in the preview, drawn anew without files of the game | [Idrees Hassan](https://github.com/IdreesInc/Minecraft-Font) | SIL OFL 1.1, [text](../public/licenses/game-font-OFL.txt). `form.woff2` is a changed copy, made by `tools/form-font.py` |
 | Atkinson Hyperlegible Next and Mono | Braille Institute | SIL OFL 1.1 |
-| Noto Sans Thai Looped | Google | SIL OFL 1.1 |
+| Noto Sans Thai and Noto Sans Thai Looped | Google | SIL OFL 1.1 |
 | React | Meta | MIT |
 | PowerNukkitX logo, shown on the landing page to name the server | PowerNukkitX team | From their repository, LGPL-3.0 |
 | Logos of PowerNukkitX, PocketMine-MP, Nukkit, Nukkit-MOT, Endstone, LeviLamina, Dragonfly and Geyser, shown in the wiki to name each server software | The teams of these projects, from their pages on GitHub | The marks belong to their owners, who have nothing to do with this project |

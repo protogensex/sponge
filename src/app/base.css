@@ -18,6 +18,19 @@
   src: url('./fonts/game.otf') format('opentype');
   font-display: swap;
 }
+/* For data-driven forms: the same letters with the steps and the narrow j that they have there (made by tools/form-font.py), and Thai without loops */
+@font-face {
+  font-family: 'Form letters';
+  src: url('./fonts/form.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Form Thai';
+  src: url('/node_modules/@fontsource-variable/noto-sans-thai/files/noto-sans-thai-thai-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC;
+}
 
 :root {
   color-scheme: light dark;

@@ -6,6 +6,9 @@ export const CODES: Record<string, string> = {
   g: '#f0cf17', h: '#d9ccb8', i: '#a9b4b7', j: '#8f727d', m: '#ee222c', n: '#c87363', p: '#ffbf1e', q: '#13a045', s: '#5fecff', t: '#577bff', u: '#b66cdd', v: '#ff6a00', w: '#8cb3ff',
 }
 
+/** The same codes in data-driven forms, where some are lighter to be seen on gray. Read in a photo of the game with all of them. */
+export const FORM_CODES: Record<string, string> = { ...CODES, 1: '#5245ff', 4: '#d00000', 5: '#b50bb5', 8: '#666666', g: '#ddd605', i: '#aab4b7', j: '#7c5f6a', m: '#e1151f', q: '#14a045' }
+
 export interface Glyph {
   char: string
   /** Null: the color of the label. */

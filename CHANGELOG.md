@@ -21,7 +21,8 @@ The wiki is easier to use:
 
 As in the game:
 
-- Headings have the letters of the game, in menus with `MinecraftTen` and in the titles and headers of data-driven forms. J, Q, X, Z, 4 to 9 and signs are still ours, until we have seen them
+- Headings have the letters of the game, in menus with `MinecraftTen` and in the titles and headers of data-driven forms. A few signs such as `=` and `_` are still ours, until we have seen them
+- Data-driven forms are laid over photos of the game: the room around buttons and dividers, buttons side by side, the size of pictures and of texts on buttons, the colors of `§1`, `§4`, `§5`, `§8`, `§g`, `§i`, `§j`, `§m` and `§q`, and Thai letters
 - Code for the Script API says which game version it needs
 - Data-driven forms: the ring of a switch that is off, and the colors of a locked text field
 

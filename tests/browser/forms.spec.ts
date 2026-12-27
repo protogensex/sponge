@@ -38,10 +38,26 @@ test('titles and headers have the letters of the game, and what these lack stays
   await expect(title.locator('svg')).toHaveCount(2)
   await expect(title).toHaveText('My shop ร้าน')
   await expect(page.locator('.dd-form .dd-header svg')).toHaveCount(2)
-  // 8.45 of the 180 that the form is wide, and 1.85 below the row
+  // 8.45 of the 180 that the form is wide, and 2 below the row
   const at = await page.evaluate(() => { const box = (s: string) => document.querySelector(s)!.getBoundingClientRect(), u = box('.dd-form').width / 180; return [box('.dd-title svg').height / u, (box('.dd-title svg').y - box('.dd-form').y) / u] })
   expect(at[0]).toBeCloseTo(8.45, 1)
-  expect(at[1]).toBeCloseTo(9.85, 1)
+  expect(at[1]).toBeCloseTo(10, 1)
+})
+
+test('forms are as high as in photos of the game, and every button stands where it does there', async ({ page }) => {
+  const button = (text: string) => ({ kind: 'button', text, to: '' }), answers = (n: number) => ['Yes', 'No', 'Later'].slice(0, n).map((text) => ({ text, to: 'close' }))
+  /** The height of the form, then left and top of each button. All in the units of the game, of which a form is 180 wide. */
+  const measured = async (f: object): Promise<number[]> => {
+    await page.evaluate((t) => window.ws.pack.editText('forms/settings.json', 'x', t), JSON.stringify(f))
+    await page.addStyleTag({ content: '.dd-form { --u: 2px !important; max-height: none !important }' })
+    await page.waitForTimeout(150)
+    return page.evaluate(() => { const f = document.querySelector('.dd-form')!.getBoundingClientRect(), r = (n: number) => Math.round(n * 4) / 4; return [r(f.height / 2), ...[...document.querySelectorAll('.dd-form .dd-button')].flatMap((b) => { const q = b.getBoundingClientRect(); return [r((q.x - f.x) / 2), r((q.y - f.y) / 2)] })] })
+  }
+  expect(await measured({ kind: 'message', title: 'Three answers', text: 'Three of them.', answers: answers(3) })).toEqual([162, 14, 49.5, 14, 88.5, 14, 127.5])
+  expect(await measured({ kind: 'message', title: 'Side by side', text: 'The answers stand beside each other.', side: true, answers: answers(2) })).toEqual([93, 14, 58.5, 90.5, 58.5])
+  expect(await measured({ kind: 'message', title: 'Two answers', text: 'A question with a text that is long enough for a second line, to see where it breaks.', answers: answers(2) })).toEqual([141, 14, 67.5, 14, 106.5])
+  expect(await measured({ kind: 'custom', title: 'Rows', close: true, rows: [{ kind: 'buttons', buttons: ['One', 'Two', 'Three'].map(button) }, { kind: 'buttons', buttons: ['Left', 'Right'].map(button) }, button('One more'), { kind: 'divider' }, button('Below')] })).toEqual([182, 14, 25.5, 65.25, 25.5, 115.75, 25.5, 14, 50.5, 90.5, 50.5, 14, 75.5, 14, 114.5, 14, 147.5])
+  expect(await measured({ kind: 'custom', title: 'Colors', close: true, rows: [1, 2, 3, 4].map((n) => ({ kind: 'label', text: `Line ${n}` })) })).toEqual([100, 14, 65.5])
 })
 
 test('rows are added, changed, sorted and undone, and the code follows', async ({ page }) => {
