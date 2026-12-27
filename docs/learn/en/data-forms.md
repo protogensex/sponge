@@ -45,7 +45,8 @@ Under **Conditions**, a row can depend on a toggle: a slider for the volume that
 
 ## Things the game does differently
 
-- Colors such as `§e` work in the title, headers and texts. On buttons and inputs the code itself would be seen.
+- Colors such as `§e` work in the title, headers and texts. On buttons and inputs the code itself would be seen. Some of them are lighter than in other menus.
+- A tooltip needs a mouse. On a tablet none appears, so nothing important belongs in it.
 - Glyphs show as empty boxes.
 - Pictures must be in your own pack, with the ending `.png`. The ones of the game do not show. Sponge writes the id of your pack into the code.
 - A message box answers 1, 2 or 3. The older question with two buttons answers 0 or 1.
